@@ -3705,7 +3705,7 @@ function StudioInner() {
                         data-resize-handle={h.dir}
                         onPointerDown={(e) => startResize(e, el, h.dir)}
                         style={{ touchAction: 'none' }}
-                        className={`absolute w-4 h-4 rounded-full bg-white border-2 border-[#1E4D40] shadow z-20 before:content-[''] before:absolute before:-inset-2.5 ${h.cls}`}
+                        className={`absolute w-4 h-4 rounded-full bg-white border-2 border-[#1E4D40] shadow z-20 before:content-[''] before:absolute before:-inset-3 ${h.cls}`}
                       />
                     ))}
                   </div>
