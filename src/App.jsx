@@ -2732,6 +2732,10 @@ function StudioInner() {
       prevSelectedIdsRef.current = [...stateRef.current.selectedIds];
     }
 
+    if (e.target && e.target.closest && e.target.closest('[data-resize-handle]')) {
+      return;
+    }
+
     const hitEl = e.target && e.target.closest ? e.target.closest('[data-el-id]') : null;
     const hitId = hitEl ? hitEl.getAttribute('data-el-id') : null;
     activePointersRef.current.set(e.pointerId, {
@@ -2901,8 +2905,11 @@ function StudioInner() {
   };
 
   const startResize = (e, el, dir) => {
-    if (toolMode === 'pan' || toolMode === 'marquee' || el.locked || activePointersRef.current.size >= 2) return;
+    if (toolMode === 'pan' || toolMode === 'marquee' || el.locked) return;
+    if (e.pointerType !== 'mouse' && activePointersRef.current.size >= 2) return;
+    e.preventDefault();
     e.stopPropagation();
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
     flushContinuousHistory();
     setSelectedId(el.id);
     interactRef.current = {
@@ -3695,9 +3702,10 @@ function StudioInner() {
                     {isSel && !el.locked && selectedIds.length === 1 && handles.map((h) => (
                       <div
                         key={h.dir}
+                        data-resize-handle={h.dir}
                         onPointerDown={(e) => startResize(e, el, h.dir)}
                         style={{ touchAction: 'none' }}
-                        className={`absolute w-4 h-4 rounded-full bg-white border-2 border-[#1E4D40] shadow z-10 ${h.cls}`}
+                        className={`absolute w-4 h-4 rounded-full bg-white border-2 border-[#1E4D40] shadow z-20 before:content-[''] before:absolute before:-inset-2.5 ${h.cls}`}
                       />
                     ))}
                   </div>
