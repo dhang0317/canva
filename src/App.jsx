@@ -2026,6 +2026,7 @@ function StudioInner() {
   const [currentIdx, setCurrentIdx] = useState(initData.currentIdx);
   const [themeId, setThemeId] = useState(initData.themeId);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [editingTextId, setEditingTextId] = useState(null);
   const [multiSelectMode, setMultiSelectMode] = useState(false);
   const [alignScope, setAlignScope] = useState('selection');
   const [rightTab, setRightTab] = useState('elements');
@@ -3358,11 +3359,78 @@ function StudioInner() {
                   </button>
                 </div>
               </div>
-              <div className="aspect-video w-full rounded border border-stone-200/80 p-1.5 flex flex-col justify-between" style={{ backgroundColor: theme.bg }}>
-                <div className="h-1.5 w-2/3 rounded-full" style={{ backgroundColor: theme.primary }} />
-                <div className="flex justify-between items-center">
-                  <div className="h-1 w-1/2 rounded-full bg-stone-300" />
-                  <div className="h-1.5 w-3 rounded-full" style={{ backgroundColor: theme.accent }} />
+              <div
+                className="relative aspect-video w-full rounded border border-stone-200/80 overflow-hidden"
+                style={{ backgroundColor: theme.bg }}
+              >
+                <div
+                  className="pointer-events-none select-none absolute top-0 left-0 origin-top-left"
+                  style={{ width: CANVAS_W, height: CANVAS_H, transform: 'scale(0.1458)' }}
+                >
+                  {sl.elements.map((el) => {
+                    const col = resolveColor(el, theme);
+                    const baseStyle = {
+                      position: 'absolute',
+                      left: el.x,
+                      top: el.y,
+                      width: el.w,
+                      height: el.h,
+                      opacity: el.opacity ?? 1,
+                      transform: el.rotate ? `rotate(${el.rotate}deg)` : undefined,
+                      transformOrigin: 'center center'
+                    };
+                    if (el.type === 'text') {
+                      return (
+                        <div
+                          key={el.id}
+                          style={{
+                            ...baseStyle,
+                            fontFamily: getFontCss(el.font),
+                            fontSize: el.fontSize || 20,
+                            fontWeight: el.bold ? 700 : 400,
+                            fontStyle: el.italic ? 'italic' : 'normal',
+                            textAlign: el.align || 'left',
+                            color: col,
+                            lineHeight: el.lineHeight ?? 1.35,
+                            whiteSpace: 'pre-wrap',
+                            overflow: 'hidden'
+                          }}
+                        >
+                          {el.text}
+                        </div>
+                      );
+                    }
+                    if (el.type === 'card') {
+                      const cardCss = getCardStyle(el.cardStyle, theme, col);
+                      return (
+                        <div
+                          key={el.id}
+                          style={{ ...baseStyle, ...cardCss, fontFamily: getFontCss(el.font), overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+                        >
+                          <div style={{ color: col, fontWeight: 700, fontSize: (el.fontSize || 15) + 2, marginBottom: 6 }}>
+                            {el.title}
+                          </div>
+                          <div style={{ color: theme.text, fontSize: el.fontSize || 15, whiteSpace: 'pre-wrap' }}>
+                            {el.body}
+                          </div>
+                        </div>
+                      );
+                    }
+                    if (el.type === 'svg') {
+                      const item = SVG_MAP.get(el.svgId);
+                      if (!item) return null;
+                      return (
+                        <div
+                          key={el.id}
+                          style={baseStyle}
+                          dangerouslySetInnerHTML={{
+                            __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${item.vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${item.render(col)}</svg>`
+                          }}
+                        />
+                      );
+                    }
+                    return null;
+                  })}
                 </div>
               </div>
             </div>
@@ -3510,21 +3578,57 @@ function StudioInner() {
 
                 let content = null;
                 if (el.type === 'text') {
-                  content = (
-                    <div
-                      className="w-full h-full whitespace-pre-wrap break-words"
-                      style={{
-                        fontFamily: getFontCss(el.font),
-                        fontSize: el.fontSize || 20,
-                        fontWeight: el.bold ? 700 : 400,
-                        fontStyle: el.italic ? 'italic' : 'normal',
-                        textAlign: el.align || 'left',
-                        color: col,
-                        letterSpacing: `${el.letterSpacing ?? 0}px`,
-                        lineHeight: el.lineHeight ?? 1.35,
-                        backgroundColor: el.highlight ? `${theme.accent}33` : 'transparent',
-                        ...effectStyle
+                  const textStyle = {
+                    fontFamily: getFontCss(el.font),
+                    fontSize: el.fontSize || 20,
+                    fontWeight: el.bold ? 700 : 400,
+                    fontStyle: el.italic ? 'italic' : 'normal',
+                    textAlign: el.align || 'left',
+                    color: col,
+                    letterSpacing: `${el.letterSpacing ?? 0}px`,
+                    lineHeight: el.lineHeight ?? 1.35,
+                    backgroundColor: el.highlight ? `${theme.accent}33` : 'transparent',
+                    ...effectStyle
+                  };
+                  content = editingTextId === el.id ? (
+                    <textarea
+                      autoFocus
+                      value={el.text || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSlides((prev) =>
+                          prev.map((sl, si) =>
+                            si !== currentIdx
+                              ? sl
+                              : { ...sl, elements: sl.elements.map((item) => (item.id === el.id ? { ...item, text: val } : item)) }
+                          )
+                        );
                       }}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      onDoubleClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => {
+                        e.stopPropagation();
+                        if (e.key === 'Escape') {
+                          setEditingTextId(null);
+                        }
+                      }}
+                      onBlur={() => setEditingTextId(null)}
+                      className="w-full h-full resize-none bg-transparent outline-none ring-2 ring-[#1E4D40]/60 rounded select-text whitespace-pre-wrap break-words"
+                      style={textStyle}
+                    />
+                  ) : (
+                    <div
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        if (!el.locked) {
+                          setSelectedId(el.id);
+                          setEditingTextId(el.id);
+                        }
+                      }}
+                      className="w-full h-full whitespace-pre-wrap break-words"
+                      style={textStyle}
+                      title={el.locked ? undefined : '雙擊可直接編輯文字'}
                     >
                       {el.text}
                     </div>
