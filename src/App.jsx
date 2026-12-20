@@ -2666,6 +2666,7 @@ function StudioInner() {
     const curIds = stateRef.current.selectedIds;
     let nextSelectedIds = curIds;
     let deferDeselectIds = null;
+    let switchToIdsOnClick = null;
 
     if (isToggle) {
       const allIncluded = targetIds.every((id) => curIds.includes(id));
@@ -2676,14 +2677,23 @@ function StudioInner() {
         nextSelectedIds = Array.from(new Set([...curIds, ...targetIds]));
       }
     } else if (!curIds.includes(el.id)) {
-      nextSelectedIds = targetIds;
+      const curUnlockedIds = currentSlide.elements
+        .filter((item) => curIds.includes(item.id) && !item.locked)
+        .map((item) => item.id);
+      if (curIds.length > 0 && curUnlockedIds.length > 0) {
+        // 維持目前選取的 A：拖曳仍移動 A；僅在未拖曳的單點時才切換選取到 B
+        nextSelectedIds = curIds;
+        switchToIdsOnClick = targetIds;
+      } else {
+        nextSelectedIds = targetIds;
+      }
     }
 
     stateRef.current.selectedIds = nextSelectedIds;
     setSelectedIds(nextSelectedIds);
     setRightTab('style');
 
-    if (el.locked) {
+    if (el.locked && !switchToIdsOnClick) {
       // 鎖定元素可選取以解鎖，但不允許拖曳
       interactRef.current = null;
       return;
@@ -2702,9 +2712,10 @@ function StudioInner() {
 
     interactRef.current = {
       mode: 'drag',
-      id: el.id,
+      id: switchToIdsOnClick ? movableIds[0] : el.id,
       ids: movableIds,
       deferDeselectIds,
+      switchToIdsOnClick,
       origins,
       startX: e.clientX,
       startY: e.clientY,
@@ -3228,7 +3239,10 @@ function StudioInner() {
         return;
       }
 
-      if (it.mode === 'drag' && !it.moved && it.deferDeselectIds?.length) {
+      if (it.mode === 'drag' && !it.moved && it.switchToIdsOnClick?.length) {
+        stateRef.current.selectedIds = it.switchToIdsOnClick;
+        setSelectedIds(it.switchToIdsOnClick);
+      } else if (it.mode === 'drag' && !it.moved && it.deferDeselectIds?.length) {
         const nextIds = stateRef.current.selectedIds.filter((id) => !it.deferDeselectIds.includes(id));
         stateRef.current.selectedIds = nextIds;
         setSelectedIds(nextIds);
