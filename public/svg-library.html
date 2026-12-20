@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>10,000 款獨立 SVG 素材複製庫</title>
+  <style>
+    /* ===== 設計系統變數（支援系統深淺色與手動切換） ===== */
+    :root {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-soft: #EFEAE0;
+      --text: #1F2421;
+      --muted: #6A6F67;
+      --primary: #1E4D40;
+      --primary-hover: #163A30;
+      --primary-soft: rgba(30, 77, 64, 0.09);
+      --accent: #C85A3A;
+      --border: #E0DACE;
+      --shadow: 0 2px 10px rgba(31, 36, 33, 0.06);
+      --shadow-lg: 0 18px 44px rgba(15, 20, 18, 0.18);
+      --radius: 14px;
+      --preview-bg: #FFFFFF;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141517;
+        --surface: #1D1F22;
+        --surface-soft: #26292E;
+        --text: #F2EFE9;
+        --muted: #9BA0A6;
+        --primary: #4DA387;
+        --primary-hover: #5DB699;
+        --primary-soft: rgba(77, 163, 135, 0.16);
+        --accent: #E27D5F;
+        --border: #31353B;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #141517;
+      --surface: #1D1F22;
+      --surface-soft: #26292E;
+      --text: #F2EFE9;
+      --muted: #9BA0A6;
+      --primary: #4DA387;
+      --primary-hover: #5DB699;
+      --primary-soft: rgba(77, 163, 135, 0.16);
+      --accent: #E27D5F;
+      --border: #31353B;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ===== 基礎重置與版面 ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ===== 置頂標題列 ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Noto Serif TC", serif;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== 按鈕與控制元件 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .jump-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .jump-input {
+      width: 82px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      outline: none;
+    }
+
+    .jump-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* ===== 主要容器與工具控制面板 ===== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* 顏色控制區 */
+    .color-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-picker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .color-native {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .hex-input {
+      width: 72px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      border: none;
+      background: transparent;
+      outline: none;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(128, 128, 128, 0.3);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.16);
+    }
+
+    .swatch-btn.active {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* 預覽背景切換 */
+    .bg-switcher {
+      display: inline-flex;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    .bg-switcher button {
+      border: none;
+      background: transparent;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bg-switcher button.active {
+      background: var(--surface);
+      color: var(--primary);
+    }
+
+    /* 分類橫向滑動列 */
+    .cat-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .cat-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .cat-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .cat-count {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.72;
+    }
+
+    /* 批次匯出列 */
+    .export-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .export-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ===== SVG 預覽底色模式 ===== */
+    .preview-surface-white {
+      background-color: #FFFFFF;
+      color: #1F2421;
+    }
+
+    .preview-surface-paper {
+      background-color: #F7F4EE;
+      color: #1F2421;
+    }
+
+    .preview-surface-dark {
+      background-color: #1A1B1E;
+      color: #F4F1EA;
+    }
+
+    .preview-surface-checker {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(45deg, #E8E5DE 25%, transparent 25%),
+        linear-gradient(-45deg, #E8E5DE 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #E8E5DE 75%),
+        linear-gradient(-45deg, transparent 75%, #E8E5DE 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+      color: #1F2421;
+    }
+
+    /* ===== 卡片網格 ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 820px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .card-preview {
+      height: 92px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-preview svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .card-name {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-id {
+      font-size: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px;
+    }
+
+    /* ===== 載入更多 ===== */
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 0 32px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* ===== 詳細預覽與複製彈窗 ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 16, 14, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-preview {
+      height: 180px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-preview svg {
+      width: 100%;
+      height: 100%;
+      max-width: 340px;
+    }
+
+    .format-tabs {
+      display: inline-flex;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow: hidden;
+      align-self: flex-start;
+    }
+
+    .format-tabs button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .format-tabs button.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .code-area {
+      width: 100%;
+      min-height: 170px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      word-break: break-all;
+    }
+
+    .code-area:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== 提示氣泡 Toast（取代 alert） ===== */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 120;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #1B201D;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .error-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 置頂標題列 -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">SV</div>
+        <div>
+          <div class="brand-title">10,000 款獨立 SVG 素材複製庫</div>
+          <div class="brand-sub">蠟筆 1200 · 星星 1200 · 愛心 1100 · 點陣 1200 · 線條 1200 · 霧氣 1000 · 雲朵 1000 · 幾何 700 · 框線標籤 700 · 自然塗鴉 700</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn" type="button">深淺色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <!-- 搜尋、調色、分類、批次匯出面板 -->
+    <section class="toolbar-card">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="搜尋關鍵字或編號（例如：蠟筆、閃星、fog-p-0920、火漆、拱門）" />
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn" type="button">深淺色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <!-- 搜尋、調色、分類、批次匯出面板 -->
+    <section class="toolbar-card">
+      <div class="toolbar-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="搜尋關鍵字或編號（例如：蠟筆、閃星、fog-p-012、愛心）" />
+        </div>
+
+        <div class="color-controls">
+          <div class="color-picker-wrap" title="設定輸出 SVG 的顏色">
+            <input id="colorPicker" class="color-native" type="color" value="#1E4D40" aria-label="選擇顏色" />
+            <input id="hexInput" class="hex-input" type="text" value="#1E4D40" spellcheck="false" aria-label="HEX 色碼" />
+          </div>
+          <button id="currentColorBtn" class="btn btn-sm" type="button" title="改用 currentColor 方便 CSS 繼承變色">
+            currentColor
+          </button>
+          <div id="swatchRow" class="swatch-row"></div>
+        </div>
+
+        <div class="bg-switcher" aria-label="預覽背景底色">
+          <button type="button" data-pbg="white" class="active">白底</button>
+          <button type="button" data-pbg="paper">紙感</button>
+          <button type="button" data-pbg="dark">黑底</button>
+          <button type="button" data-pbg="checker">透明</button>
+        </div>
+      </div>
+
+      <!-- 分類篩選列 -->
+      <div id="catRow" class="cat-row"></div>
+
+      <!-- 批次複製與下載匯出 -->
+      <div class="export-row">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div id="statusText" class="status-text">正在準備素材…</div>
+          <div class="jump-bar">
+            <input id="jumpInput" class="jump-input" type="number" min="1" placeholder="跳至 #1" aria-label="跳轉至指定編號" />
+            <button id="jumpBtn" class="btn btn-sm" type="button">跳轉</button>
+            <button id="resetOffsetBtn" class="btn btn-sm" type="button">回第 1 款</button>
+            <button id="shuffleBtn" class="btn btn-sm" type="button">隨機洗牌</button>
+          </div>
+        </div>
+        <div class="export-buttons">
+          <button id="copyVisibleBtn" class="btn btn-primary btn-sm" type="button">複製本頁顯示</button>
+          <button id="copyFilteredBtn" class="btn btn-sm" type="button">匯出目前分類 .txt</button>
+          <button id="downloadTxtBtn" class="btn btn-sm" type="button">下載全部 10,000 .txt</button>
+          <button id="downloadJsonBtn" class="btn btn-sm" type="button">下載全部 .json</button>
+          <button id="downloadSpriteBtn" class="btn btn-sm" type="button">下載 Sprite .svg</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 素材網格區 -->
+    <section id="grid" class="grid" aria-live="polite"></section>
+
+    <!-- 分頁載入按鈕 -->
+    <div id="loadMoreWrap" class="load-more-wrap"></div>
+  </main>
+
+  <!-- 單一素材檢視與複製彈窗 -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modalTitle" class="modal-title">素材標題</div>
+          <div id="modalSubtitle" class="modal-subtitle">id · viewBox</div>
+        </div>
+        <button id="modalCloseBtn" class="btn btn-sm" type="button">關閉</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalPreview" class="modal-preview preview-surface-white"></div>
+        <div class="format-tabs" role="tablist">
+          <button type="button" data-fmt="svg" class="active">標準 SVG</button>
+          <button type="button" data-fmt="jsx">React JSX</button>
+          <button type="button" data-fmt="dataurl">Data URL</button>
+        </div>
+        <textarea id="modalCode" class="code-area" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:11px;color:var(--muted);">標準 SVG 可直接貼入 Figma、HTML 或下載 .svg 拖進 Canva</span>
+        <div style="display:flex;gap:6px;">
+          <button id="modalDownloadBtn" class="btn btn-sm" type="button">下載 .svg</button>
+          <button id="modalCopyBtn" class="btn btn-primary btn-sm" type="button">一鍵複製程式碼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示氣泡 -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===== 基本工具函式 =====
+      const SWATCHES = ['#1E4D40', '#C85A3A', '#1D438A', '#1F2421', '#D97724', '#6B4C7A', '#FFFFFF'];
+      const PAGE_SIZE = 60;
+
+      /** 確定性偽亂數產生器（Mulberry32），確保每次渲染形狀 100% 一致 */
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const f1 = (n) => Number(n).toFixed(1);
+      const f2 = (n) => Number(n).toFixed(2);
+      const pad3 = (n) => String(n).padStart(3, '0');
+      const pad4 = (n) => String(n).padStart(4, '0');
+      const safeIdStr = (s) => String(s || '').replace(/[^a-zA-Z0-9]/g, '');
+
+      /** 正多邊形頂點計算 */
+      function regularPolyPts(cx, cy, sides, r, rot) {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = rot + (i * Math.PI * 2) / sides;
+          pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+        }
+        return pts;
+      }
+
+      /** 驗證並正規化 HEX 色碼 */
+      function normalizeHex(input) {
+        if (!input) return null;
+        let hex = String(input).trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+          hex = hex.split('').map((ch) => ch + ch).join('');
+        }
+        return /^[0-9a-fA-F]{6}$/.test(hex) ? '#' + hex.toUpperCase() : null;
+      }
+
+      /** 多邊形點陣轉 SVG path */
+      function polyPath(pts, closed) {
+        if (!pts.length) return '';
+        let d = 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          d += ' L' + f1(pts[i][0]) + ' ' + f1(pts[i][1]);
+        }
+        return closed ? d + ' Z' : d;
+      }
+
+      /** 沿路徑法向量加入手繪抖動，模擬蠟筆筆觸邊緣 */
+      function jitterPoints(pts, rng, jitter, stepLen, closed) {
+        const out = [];
+        const count = closed ? pts.length : pts.length - 1;
+        for (let i = 0; i < count; i++) {
+          const a = pts[i];
+          const b = pts[(i + 1) % pts.length];
+          const dx = b[0] - a[0];
+          const dy = b[1] - a[1];
+          const dist = Math.hypot(dx, dy);
+          const steps = Math.max(1, Math.min(18, Math.ceil(dist / stepLen)));
+          const nx = dist > 0.001 ? -dy / dist : 0;
+          const ny = dist > 0.001 ? dx / dist : 0;
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            const off = (rng() - 0.5) * 2 * jitter;
+            out.push([a[0] + dx * t + nx * off, a[1] + dy * t + ny * off]);
+          }
+        }
+        if (!closed && pts.length) {
+          const last = pts[pts.length - 1];
+          out.push([last[0] + (rng() - 0.5) * jitter, last[1] + (rng() - 0.5) * jitter]);
+        }
+        return out;
+      }
+
+      /** 雙層抖動路徑＋散落粉屑，組合成逼真蠟筆質感 */
+      function crayonStrokeSvg(pts, c, width, rng, closed) {
+        const p1 = jitterPoints(pts, rng, width * 0.16, 10, closed);
+        const p2 = jitterPoints(pts, rng, width * 0.28, 12, closed);
+        let out = '<path d="' + polyPath(p1, closed) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(width) + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>';
+        out += '<path d="' + polyPath(p2, closed) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(Math.max(1.2, width * 0.52)) + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + f1(4 + rng() * 7) + ' ' + f1(2 + rng() * 4) + '" opacity="0.62"/>';
+        const stride = Math.max(1, Math.floor(p1.length / 10));
+        for (let i = 0; i < p1.length; i += stride) {
+          const pt = p1[i];
+          const spread = width * 0.65;
+          out += '<circle cx="' + f1(pt[0] + (rng() - 0.5) * spread) + '" cy="' + f1(pt[1] + (rng() - 0.5) * spread) + '" r="' + f1(0.8 + rng() * Math.min(2.2, width * 0.18)) + '" fill="' + c + '" opacity="' + f2(0.45 + rng() * 0.45) + '"/>';
+        }
+        return out;
+      }
+
+      /** 尖角星形頂點 */
+      function starPts(cx, cy, n, rOut, rIn, rot) {
+        const pts = [];
+        for (let i = 0; i < n * 2; i++) {
+          const a = rot + (i * Math.PI) / n;
+          const r = i % 2 === 0 ? rOut : rIn;
+          pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+        }
+        return pts;
+      }
+
+      /** 圓角星形路徑 */
+      function roundedStarPath(cx, cy, n, rOut, rIn, rot) {
+        const pts = starPts(cx, cy, n, rOut, rIn, rot);
+        const len = pts.length;
+        let d = 'M' + f1((pts[len - 1][0] + pts[0][0]) / 2) + ' ' + f1((pts[len - 1][1] + pts[0][1]) / 2);
+        for (let i = 0; i < len; i++) {
+          const cur = pts[i];
+          const next = pts[(i + 1) % len];
+          d += ' Q' + f1(cur[0]) + ' ' + f1(cur[1]) + ' ' + f1((cur[0] + next[0]) / 2) + ' ' + f1((cur[1] + next[1]) / 2);
+        }
+        return d + ' Z';
+      }
+
+      /** 四芒編輯閃星 */
+      function fourSparkPath(cx, cy, rx, ry, pinch, rot) {
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+        const tr = (lx, ly) => [cx + lx * cosR - ly * sinR, cy + lx * sinR + ly * cosR];
+        const pT = tr(0, -ry), pR = tr(rx, 0), pB = tr(0, ry), pL = tr(-rx, 0);
+        const c1 = tr(rx * pinch, -ry * pinch);
+        const c2 = tr(rx * pinch, ry * pinch);
+        const c3 = tr(-rx * pinch, ry * pinch);
+        const c4 = tr(-rx * pinch, -ry * pinch);
+        return 'M' + f1(pT[0]) + ' ' + f1(pT[1])
+          + ' Q' + f1(c1[0]) + ' ' + f1(c1[1]) + ' ' + f1(pR[0]) + ' ' + f1(pR[1])
+          + ' Q' + f1(c2[0]) + ' ' + f1(c2[1]) + ' ' + f1(pB[0]) + ' ' + f1(pB[1])
+          + ' Q' + f1(c3[0]) + ' ' + f1(c3[1]) + ' ' + f1(pL[0]) + ' ' + f1(pL[1])
+          + ' Q' + f1(c4[0]) + ' ' + f1(c4[1]) + ' ' + f1(pT[0]) + ' ' + f1(pT[1]) + ' Z';
+      }
+
+      /** 經典心形參數曲線點陣 */
+      function heartPts(cx, cy, sx, sy, steps, rot) {
+        const pts = [];
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+        for (let i = 0; i < steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          const lx = 16 * Math.pow(Math.sin(t), 3) * sx;
+          const ly = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sy;
+          pts.push([cx + lx * cosR - ly * sinR, cy + lx * sinR + ly * cosR]);
+        }
+        return pts;
+      }
+
+      /** 蓬鬆積雲輪廓 */
+      function cumulusCloudPath(xStart, yBase, width, bumps, rng) {
+        const segW = width / bumps;
+        let d = 'M' + f1(xStart + 6) + ' ' + f1(yBase);
+        d += ' Q' + f1(xStart - segW * 0.22) + ' ' + f1(Math.max(12, yBase - segW * 0.56)) + ' ' + f1(xStart + segW * 0.18) + ' ' + f1(Math.max(14, yBase - segW * 0.68));
+        for (let i = 0; i < bumps; i++) {
+          const lx = xStart + i * segW;
+          const rx = lx + segW;
+          const isCenter = i === Math.floor(bumps / 2);
+          const peakH = segW * (0.6 + (isCenter ? 0.45 : 0.08) + rng() * 0.34);
+          const peakY = Math.max(10, yBase - peakH - 8);
+          const cpX = lx + segW * (0.35 + rng() * 0.3);
+          const endX = i === bumps - 1 ? rx - segW * 0.14 : rx;
+          const endY = i === bumps - 1
+            ? Math.max(16, yBase - segW * 0.6)
+            : Math.max(16, yBase - segW * (0.4 + rng() * 0.22));
+          d += ' Q' + f1(cpX) + ' ' + f1(peakY) + ' ' + f1(endX) + ' ' + f1(endY);
+        }
+        d += ' Q' + f1(xStart + width + segW * 0.22) + ' ' + f1(Math.max(20, yBase - segW * 0.32)) + ' ' + f1(xStart + width - 6) + ' ' + f1(yBase) + ' Z';
+        return d;
+      }
+
+      // ===== 10,000 款純 SVG 生成核心（10 大分類） =====
+      function build10000Assets() {
+        const crayonNames = ['橫掃蠟筆', '斜刷粉彩', '亂線塗塊', '手繪蠟圈', '蠟筆彩虹', '交叉排線', '油粉暈斑', '雙層蠟線', '蠟筆捲線', '蠟筆幾框', '粉彩波峰', '蠟質星心'];
+        const starNames = ['銳角星芒', '軟萌圓星', '編輯閃星', '星座連線', '星塵群組', '星環徽章', '劃空流星', '雙層疊星', '放射日星', '蠟筆手星', '軌跡軌道星', '菱星十字'];
+        const heartNames = ['飽滿愛心', '極簡心框', '雙層疊心', '一筆繞心', '蠟筆愛心', '漂浮小心', '圓環心印', '折紙幾心', '條紋斑心', '閃耀脈心', '雙心交扣'];
+        const dotNames = ['彩點散落', '漸層網點', '同心圓點', '波浪點流', '黃金螺旋', '斜角淡點', '蠟質噴點', '幾陣圓點', '彗尾漸點', '點線邊框', '十字點陣', '噪波氣泡'];
+        const lineNames = ['柔波平行', '手繪塗線', '鋸齒折線', '速度排線', '同心弧線', '摩斯虛線', '雙重底線', '單線渦旋', '等高流線', '裝飾括線', '心電脈衝', '彈簧繞圈'];
+        const fogNames = ['柔光暈球', '層疊霧岸', '地平薄霧', '斜角氳氣', '飄散霧帶', '雲霧靈光', '雙極漸層', '垂直晨靄', '環形霧暈', '散射煙點'];
+        const cloudNames = ['蓬鬆積雲', '線繪雲框', '蠟筆軟雲', '視差雙雲', '膠囊幾雲', '卷雲細帶', '點雨雲朵', '漂浮雲群', '日月雲影', '條紋層雲'];
+        const geoNames = ['同心多邊', '建築拱門', '包浩斯構', '錯位雙框', '等角方塊', '扇形極格', '階梯透視'];
+        const frameNames = ['建築角括', '票券邊框', '膠囊雙框', '郵戳圓印', '波邊火漆', '對話氣泡', '燕尾紙帶'];
+        const natNames = ['極簡枝葉', '山巒等高', '月相盈虧', '鵝卵石堆', '漣漪三環', '有機塗塊', '萌芽羽毛'];
+
+        // 1. 蠟筆 1,200 款
+        const crayons = Array.from({ length: 1200 }, (_, i) => {
+          const mode = i % 12;
+          const seed = 100000 + i * 97;
+          const vb = (mode === 3 || mode === 5 || mode === 8 || mode === 9 || mode === 11) ? '0 0 120 120' : (mode === 4 ? '0 0 180 100' : '0 0 220 70');
+          return {
+            id: 'crayon-' + pad4(i + 1),
+            name: crayonNames[mode] + ' ' + pad4(i + 1),
+            cat: '蠟筆',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const yMid = 22 + rng() * 26;
+                const amp = (rng() - 0.5) * 18;
+                const freq = 0.65 + rng() * 0.7;
+                const pts = [];
+                for (let k = 0; k <= 6; k++) pts.push([12 + k * 32, yMid + Math.sin(k * freq + rng()) * amp]);
+                return crayonStrokeSvg(pts, c, 7 + rng() * 14, rng, false);
+              }
+              if (mode === 1) {
+                const flip = i % 2 === 0 ? 1 : -1;
+                const y1 = flip > 0 ? 56 - rng() * 18 : 14 + rng() * 18;
+                const y2 = flip > 0 ? 14 + rng() * 18 : 56 - rng() * 18;
+                return crayonStrokeSvg([[14 + rng() * 12, y1], [110, (y1 + y2) / 2 + (rng() - 0.5) * 18], [206 - rng() * 12, y2]], c, 8 + rng() * 13, rng, false);
+              }
+              if (mode === 2) {
+                const cols = 5 + Math.floor(rng() * 8);
+                const pts = [];
+                const x0 = 14 + rng() * 18;
+                const span = 192 - rng() * 34;
+                for (let k = 0; k < cols; k++) {
+                  pts.push([x0 + (k / (cols - 1)) * span, k % 2 === 0 ? 12 + rng() * 14 : 58 - rng() * 14]);
+                }
+                return crayonStrokeSvg(pts, c, 4.5 + rng() * 6.5, rng, false);
+              }
+              if (mode === 3) {
+                const r = 28 + rng() * 18;
+                const ecc = 0.7 + rng() * 0.45;
+                const pts = [];
+                const rot = rng() * Math.PI * 2;
+                const turns = 1 + (i % 3) * 0.14;
+                const steps = 20;
+                for (let k = 0; k <= steps; k++) {
+                  const a = rot + (k / steps) * Math.PI * 2 * turns;
+                  pts.push([60 + Math.cos(a) * (r + (rng() - 0.5) * 6), 60 + Math.sin(a) * (r * ecc)]);
+                }
+                return crayonStrokeSvg(pts, c, 3.8 + rng() * 6, rng, false);
+              }
+              if (mode === 4) {
+                const r = 42 + rng() * 28;
+                const layers = 1 + (i % 3);
+                let out = '';
+                for (let l = 0; l < layers; l++) {
+                  const rr = Math.max(12, r - l * (12 + rng() * 5));
+                  const pts = [];
+                  for (let k = 0; k <= 12; k++) {
+                    const a = Math.PI + (k / 12) * Math.PI;
+                    pts.push([90 + Math.cos(a) * rr, 86 + Math.sin(a) * rr]);
+                  }
+                  out += crayonStrokeSvg(pts, c, 4.5 + rng() * 5.5, rng, false);
+                }
+                return out;
+              }
+              if (mode === 5) {
+                let out = '';
+                const n = 2 + (i % 4);
+                for (let k = 0; k < n; k++) {
+                  const off = k * (12 + rng() * 4) - (n - 1) * 7;
+                  out += crayonStrokeSvg([[20 + off, 96], [98 + off * 0.4, 20]], c, 3.2 + rng() * 4, rng, false);
+                  out += crayonStrokeSvg([[20, 24 + off + 10], [100, 94 + off * 0.4]], c, 3 + rng() * 3.5, rng, false);
+                }
+                return out;
+              }
+              if (mode === 6) {
+                const cx = 110 + (rng() - 0.5) * 28;
+                const rx = 46 + rng() * 48;
+                const ry = 12 + rng() * 14;
+                const pts = [];
+                for (let k = 0; k < 14; k++) {
+                  const a = (k / 14) * Math.PI * 2;
+                  pts.push([cx + Math.cos(a) * rx, 35 + Math.sin(a) * ry]);
+                }
+                return '<path d="' + polyPath(jitterPoints(pts, rng, 3.5, 11, true), true) + '" fill="' + c + '" opacity="' + f2(0.6 + rng() * 0.32) + '"/>'
+                  + crayonStrokeSvg(pts, c, 3 + rng() * 3, rng, true);
+              }
+              if (mode === 7) {
+                const y1 = 18 + rng() * 14;
+                const y2 = 42 + rng() * 14;
+                const gap = i % 3 === 0 ? 18 : 8;
+                return crayonStrokeSvg([[12, y1], [110, y1 + (rng() - 0.5) * 10], [208, y1]], c, 4 + rng() * 5.5, rng, false)
+                  + crayonStrokeSvg([[12 + gap, y2], [110, y2 + (rng() - 0.5) * 9], [208 - gap, y2]], c, 3 + rng() * 4, rng, false);
+              }
+              if (mode === 8) {
+                const pts = [];
+                const turns = 1.6 + rng() * 2.2;
+                for (let k = 0; k <= 30; k++) {
+                  const t = k / 30;
+                  const a = t * turns * Math.PI * 2 + rng() * 0.08;
+                  const r = 5 + t * 44;
+                  pts.push([60 + Math.cos(a) * r, 60 + Math.sin(a) * r]);
+                }
+                return crayonStrokeSvg(pts, c, 3 + rng() * 3.8, rng, false);
+              }
+              if (mode === 9) {
+                const s = i % 4;
+                const rot = (rng() - 0.5) * 0.45;
+                const pts = s === 0
+                  ? regularPolyPts(60, 60, 4, 44 + rng() * 6, Math.PI / 4 + rot)
+                  : s === 1
+                    ? regularPolyPts(60, 60, 3, 46 + rng() * 6, -Math.PI / 2 + rot)
+                    : s === 2
+                      ? regularPolyPts(60, 60, 5, 44 + rng() * 6, -Math.PI / 2 + rot)
+                      : regularPolyPts(60, 60, 6, 44 + rng() * 6, rot);
+                return crayonStrokeSvg(pts, c, 3.8 + rng() * 4.2, rng, true);
+              }
+              if (mode === 10) {
+                const crests = 2 + (i % 4);
+                const pts = [];
+                for (let k = 0; k <= crests * 4; k++) {
+                  const t = k / (crests * 4);
+                  pts.push([12 + t * 196, 35 + Math.sin(t * Math.PI * 2 * crests + rng() * 0.25) * (12 + rng() * 12)]);
+                }
+                return crayonStrokeSvg(pts, c, 4.5 + rng() * 6, rng, false);
+              }
+              const sub = i % 3;
+              if (sub === 0) return crayonStrokeSvg(starPts(60, 60, 5 + (i % 2), 42 + rng() * 6, 18 + rng() * 5, -Math.PI / 2 + (rng() - 0.5) * 0.5), c, 3.8 + rng() * 3, rng, true);
+              if (sub === 1) return crayonStrokeSvg(heartPts(60, 54, 2 + rng() * 0.6, 2.1 + rng() * 0.5, 24, (rng() - 0.5) * 0.4), c, 3.8 + rng() * 3, rng, true);
+              let burst = '';
+              const rays = 6 + (i % 5);
+              for (let k = 0; k < rays; k++) {
+                const a = (k / rays) * Math.PI * 2 + rng() * 0.2;
+                burst += crayonStrokeSvg([[60 + Math.cos(a) * 14, 60 + Math.sin(a) * 14], [60 + Math.cos(a) * (42 + rng() * 10), 60 + Math.sin(a) * (42 + rng() * 10)]], c, 3.5 + rng() * 2.5, rng, false);
+              }
+              return burst;
+            }
+          };
+        });
+
+        // 2. 星星 1,200 款
+        const stars = Array.from({ length: 1200 }, (_, i) => {
+          const mode = i % 12;
+          const seed = 200000 + i * 101;
+          const vb = (mode === 3 || mode === 4 || mode === 6 || mode === 10) ? '0 0 180 100' : '0 0 120 120';
+          return {
+            id: 'star-p-' + pad4(i + 1),
+            name: starNames[mode] + ' ' + pad4(i + 1),
+            cat: '星星',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const nList = [4, 5, 6, 7, 8, 9, 10, 12, 14];
+                const n = nList[Math.floor(rng() * nList.length)];
+                const rOut = 38 + rng() * 14;
+                const rIn = rOut * (0.22 + rng() * 0.36);
+                const rot = -Math.PI / 2 + (rng() - 0.5) * 0.9;
+                const d = polyPath(starPts(60, 60, n, rOut, rIn, rot), true);
+                const v = i % 4;
+                if (v === 0) return '<path d="' + d + '" fill="' + c + '"/>';
+                if (v === 1) return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 2.8) + '" stroke-linejoin="round"/>';
+                if (v === 2) return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2 + rng() * 1.4) + '" stroke-dasharray="' + (3 + (i % 5)) + ' ' + (3 + (i % 4)) + '" stroke-linejoin="round"/>';
+                return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/><path d="' + polyPath(starPts(60, 60, n, rOut * 0.52, rIn * 0.52, rot + (i % 2 === 0 ? Math.PI / n : 0)), true) + '" fill="' + c + '"/>';
+              }
+              if (mode === 1) {
+                const n = 4 + (i % 5);
+                const d = roundedStarPath(60, 60, n, 40 + rng() * 12, 18 + rng() * 12, (rng() - 0.5) * 1.1);
+                return i % 2 === 0
+                  ? '<path d="' + d + '" fill="' + c + '"/>'
+                  : '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2.6 + rng() * 3.2) + '" stroke-linejoin="round"/>';
+              }
+              if (mode === 2) {
+                const rx = 28 + rng() * 24;
+                const ry = 36 + rng() * 18;
+                const pinch = 0.04 + rng() * 0.18;
+                const d = fourSparkPath(60, 60, rx, ry, pinch, (rng() - 0.5) * 0.7);
+                const extra = i % 3 === 0
+                  ? '<path d="' + fourSparkPath(92, 26, 9 + rng() * 6, 11 + rng() * 6, 0.1, rng() * 0.4) + '" fill="' + c + '"/>'
+                  : i % 3 === 1
+                    ? '<circle cx="' + f1(22 + rng() * 14) + '" cy="' + f1(24 + rng() * 14) + '" r="' + f1(2.5 + rng() * 2.5) + '" fill="' + c + '"/><circle cx="' + f1(88 + rng() * 12) + '" cy="' + f1(84 + rng() * 14) + '" r="' + f1(2.2 + rng() * 2.4) + '" fill="' + c + '"/>'
+                    : '<path d="' + fourSparkPath(28, 86, 10, 12, 0.12, 0.2) + '" fill="none" stroke="' + c + '" stroke-width="1.8"/>';
+                return (i % 3 === 0 ? '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.5"/>' : '<path d="' + d + '" fill="' + c + '"/>') + extra;
+              }
+              if (mode === 3) {
+                const count = 3 + (i % 6);
+                const pts = [];
+                for (let k = 0; k < count; k++) pts.push([18 + (k / Math.max(1, count - 1)) * 144 + (rng() - 0.5) * 18, 18 + rng() * 64]);
+                let out = '<path d="' + polyPath(pts, false) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.3 + rng() * 1.1) + '" stroke-dasharray="' + (i % 2 === 0 ? '4 4' : 'none') + '"/>';
+                pts.forEach((p, idx) => {
+                  out += idx % 2 === 0
+                    ? '<path d="' + fourSparkPath(p[0], p[1], 6 + rng() * 6, 6 + rng() * 7, 0.12, rng() * 0.4) + '" fill="' + c + '"/>'
+                    : '<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + f1(2.4 + rng() * 3.8) + '" fill="' + c + '"/>';
+                });
+                return out;
+              }
+              if (mode === 4) {
+                const count = 4 + (i % 8);
+                let out = '';
+                for (let k = 0; k < count; k++) {
+                  const x = 16 + rng() * 148;
+                  const y = 14 + rng() * 72;
+                  const s = 5 + rng() * 12;
+                  if (k % 3 === 0) out += '<path d="' + polyPath(starPts(x, y, 5 + (k % 2), s, s * 0.44, rng() * 2), true) + '" fill="' + c + '"/>';
+                  else if (k % 3 === 1) out += '<path d="' + fourSparkPath(x, y, s, s * 1.15, 0.1, rng()) + '" fill="' + c + '"/>';
+                  else out += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(1.8 + rng() * 3) + '" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 5) {
+                const sPath = polyPath(starPts(60, 60, 4 + (i % 5), 24 + rng() * 10, 10 + rng() * 6, -Math.PI / 2 + (rng() - 0.5) * 0.5), true);
+                const rOuter = 44 + rng() * 6;
+                return '<circle cx="60" cy="60" r="' + f1(rOuter) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 1.6) + '" stroke-dasharray="' + (i % 3 === 0 ? '4 4' : i % 3 === 1 ? '10 4' : 'none') + '"/>'
+                  + '<path d="' + sPath + '" fill="' + (i % 3 === 0 ? 'none' : c) + '" stroke="' + c + '" stroke-width="2"/>';
+              }
+              if (mode === 6) {
+                const sy = 18 + rng() * 32;
+                const tailY = sy + 20 + rng() * 30;
+                const headX = 142 + rng() * 14;
+                return '<path d="M16 ' + f1(tailY) + ' Q74 ' + f1((sy + tailY) / 2 - 14 + rng() * 8) + ' ' + f1(headX - 8) + ' ' + f1(sy) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2 + rng() * 1.6) + '" stroke-linecap="round"/>'
+                  + '<path d="M34 ' + f1(tailY + 9) + ' Q86 ' + f1((sy + tailY) / 2 - 2) + ' ' + f1(headX - 14) + ' ' + f1(sy + 7) + '" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>'
+                  + '<path d="' + polyPath(starPts(headX, sy, 5 + (i % 2), 14 + rng() * 6, 6.5 + rng() * 2, rng() - 0.5), true) + '" fill="' + c + '"/>';
+              }
+              if (mode === 7) {
+                const n = 4 + (i % 6);
+                const rot = rng() * 0.8;
+                return '<path d="' + polyPath(starPts(60, 60, n, 44 + rng() * 6, 20 + rng() * 6, -Math.PI / 2 + rot), true) + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/>'
+                  + '<path d="' + polyPath(starPts(60, 60, n, 26 + rng() * 9, 11 + rng() * 6, -Math.PI / 2 + rot + Math.PI / n), true) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>';
+              }
+              if (mode === 8) {
+                const rays = 6 + (i % 9) * 2;
+                let out = '<circle cx="60" cy="60" r="' + f1(9 + rng() * 11) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.4"/>';
+                for (let k = 0; k < rays; k++) {
+                  const a = (k / rays) * Math.PI * 2;
+                  const r1 = 22 + rng() * 5;
+                  const r2 = k % 2 === 0 ? 48 + rng() * 5 : 35 + rng() * 8;
+                  out += '<line x1="' + f1(60 + Math.cos(a) * r1) + '" y1="' + f1(60 + Math.sin(a) * r1) + '" x2="' + f1(60 + Math.cos(a) * r2) + '" y2="' + f1(60 + Math.sin(a) * r2) + '" stroke="' + c + '" stroke-width="' + (k % 2 === 0 ? 2.5 : 1.7) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 9) {
+                return crayonStrokeSvg(starPts(60, 60, 5 + (i % 3), 42 + rng() * 6, 18 + rng() * 6, -Math.PI / 2 + (rng() - 0.5) * 0.5), c, 3.6 + rng() * 2.8, rng, true);
+              }
+              if (mode === 10) {
+                const ang = (rng() - 0.5) * 48;
+                return '<ellipse cx="90" cy="50" rx="' + f1(60 + rng() * 18) + '" ry="' + f1(18 + rng() * 14) + '" transform="rotate(' + f1(ang) + ' 90 50)" fill="none" stroke="' + c + '" stroke-width="2" stroke-dasharray="' + (i % 2 === 0 ? '6 4' : 'none') + '"/>'
+                  + '<path d="' + fourSparkPath(90, 50, 18 + rng() * 8, 22 + rng() * 8, 0.12, 0) + '" fill="' + c + '"/>'
+                  + '<circle cx="' + f1(90 + Math.cos(ang * 0.02) * 58) + '" cy="' + f1(32 + rng() * 34) + '" r="4" fill="' + c + '"/>';
+              }
+              const lenX = 36 + rng() * 16;
+              const lenY = 42 + rng() * 12;
+              return '<polygon points="60,' + f1(60 - lenY) + ' ' + f1(60 + lenX * 0.24) + ',52 ' + f1(60 + lenX) + ',60 ' + f1(60 + lenX * 0.24) + ',68 60,' + f1(60 + lenY) + ' ' + f1(60 - lenX * 0.24) + ',68 ' + f1(60 - lenX) + ',60 ' + f1(60 - lenX * 0.24) + ',52" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/>';
+            }
+          };
+        });
+
+        // 3. 愛心 1,100 款
+        const hearts = Array.from({ length: 1100 }, (_, i) => {
+          const mode = i % 11;
+          const seed = 300000 + i * 103;
+          const vb = (mode === 5 || mode === 10) ? '0 0 180 100' : (mode === 9 ? '0 0 160 110' : '0 0 120 110');
+          return {
+            id: 'heart-p-' + pad4(i + 1),
+            name: heartNames[mode] + ' ' + pad4(i + 1),
+            cat: '愛心',
+            vb: vb,
+            renderInner: function (c, prefix) {
+              const rng = createRng(seed);
+              const sx = 1.85 + rng() * 0.9;
+              const sy = 1.95 + rng() * 0.8;
+              const rot = (rng() - 0.5) * 0.5;
+              if (mode === 0) return '<path d="' + polyPath(heartPts(60, 50, sx, sy, 32, rot), true) + '" fill="' + c + '"/>';
+              if (mode === 1) {
+                const dash = i % 3 === 0 ? '6 4' : (i % 3 === 1 ? '2 5' : 'none');
+                return '<path d="' + polyPath(heartPts(60, 50, sx, sy, 34, rot), true) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2 + rng() * 3.2) + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + dash + '"/>';
+              }
+              if (mode === 2) {
+                const off = (rng() - 0.5) * 14;
+                return '<path d="' + polyPath(heartPts(56 - off * 0.3, 50, sx, sy, 30, rot), true) + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>'
+                  + '<path d="' + polyPath(heartPts(64 + off * 0.3, 52, sx * (0.58 + rng() * 0.2), sy * (0.58 + rng() * 0.2), 28, rot), true) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.2"/>';
+              }
+              if (mode === 3) {
+                const pts = heartPts(60, 48, sx * 0.85, sy * 0.85, 28, rot);
+                return '<path d="M10 ' + f1(68 + rng() * 14) + ' Q28 40 42 56 ' + polyPath(pts, false).replace('M', 'L') + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2.2 + rng() * 1.4) + '" stroke-linecap="round" stroke-linejoin="round"/>'
+                  + '<path d="M74 52 Q94 ' + f1(28 + rng() * 14) + ' 110 56" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" opacity="0.7"/>';
+              }
+              if (mode === 4) {
+                return crayonStrokeSvg(heartPts(60, 50, sx * 0.92, sy * 0.92, 24, rot), c, 3.8 + rng() * 2.8, rng, true);
+              }
+              if (mode === 5) {
+                const count = 2 + (i % 4);
+                let out = '';
+                for (let k = 0; k < count; k++) {
+                  const hx = 28 + (k / Math.max(1, count - 1)) * 124 + (rng() - 0.5) * 18;
+                  const hy = 28 + rng() * 44;
+                  const sc = 0.65 + rng() * 0.95;
+                  const d = polyPath(heartPts(hx, hy, sc, sc, 24, (rng() - 0.5) * 0.7), true);
+                  out += k % 2 === 0 ? '<path d="' + d + '" fill="' + c + '"/>' : '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.1"/>';
+                }
+                return out;
+              }
+              if (mode === 6) {
+                return '<circle cx="60" cy="54" r="' + f1(40 + rng() * 7) + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-dasharray="' + (i % 2 === 0 ? '4 4' : 'none') + '"/>'
+                  + '<path d="' + polyPath(heartPts(60, 50, 1.35 + rng() * 0.35, 1.4 + rng() * 0.35, 28, rot * 0.4), true) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.2"/>';
+              }
+              if (mode === 7) {
+                const hGeo = 'M60 ' + f1(88 + rng() * 8) + ' L' + f1(14 + rng() * 8) + ' 46 L36 22 L60 36 L84 22 L' + f1(106 - rng() * 8) + ' 46 Z';
+                return i % 2 === 0
+                  ? '<path d="' + hGeo + '" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 36 V92 M18 46 H102 M36 22 L60 64 L84 22" fill="none" stroke="' + c + '" stroke-width="1.5"/>'
+                  : '<path d="' + hGeo + '" fill="' + c + '" opacity="' + f2(0.75 + rng() * 0.25) + '"/>';
+              }
+              if (mode === 8) {
+                const hPath = polyPath(heartPts(60, 50, 2.25 + rng() * 0.25, 2.25 + rng() * 0.25, 32, rot * 0.3), true);
+                const cpId = 'hcp-' + (prefix || 's') + '-' + pad4(i + 1) + '-' + safeIdStr(c);
+                let inner = '';
+                const pat = i % 3;
+                if (pat === 0) {
+                  for (let y = 14; y <= 100; y += 7 + (i % 5)) inner += '<line x1="10" y1="' + y + '" x2="110" y2="' + (y - 14) + '" stroke="' + c + '" stroke-width="2.8"/>';
+                } else if (pat === 1) {
+                  for (let r = 0; r < 6; r++) for (let col = 0; col < 6; col++) inner += '<circle cx="' + (20 + col * 15) + '" cy="' + (20 + r * 14) + '" r="' + f1(2.2 + rng() * 2.2) + '" fill="' + c + '"/>';
+                } else {
+                  for (let x = 14; x <= 106; x += 9) inner += '<line x1="' + x + '" y1="12" x2="' + x + '" y2="100" stroke="' + c + '" stroke-width="2.4"/>';
+                }
+                return '<defs><clipPath id="' + cpId + '"><path d="' + hPath + '"/></clipPath></defs><g clip-path="url(#' + cpId + ')">' + inner + '</g><path d="' + hPath + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>';
+              }
+              if (mode === 9) {
+                return '<path d="' + polyPath(heartPts(80, 52, 1.7 + rng() * 0.4, 1.75 + rng() * 0.4, 30, rot * 0.4), true) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.4"/>'
+                  + '<path d="M12 54 H38 M122 54 H148 M28 24 L42 36 M132 24 L118 36 M28 84 L42 72 M132 84 L118 72" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>';
+              }
+              const sc = 1.45 + rng() * 0.35;
+              const h1 = polyPath(heartPts(64, 50, sc, sc, 28, -0.18 + rng() * 0.1), true);
+              const h2 = polyPath(heartPts(116, 52, sc * 0.9, sc * 0.9, 28, 0.18 - rng() * 0.1), true);
+              return '<path d="' + h1 + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.4"/>'
+                + '<path d="' + h2 + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>';
+            }
+          };
+        });
+
+        // 4. 點陣 1,200 款
+        const dots = Array.from({ length: 1200 }, (_, i) => {
+          const mode = i % 12;
+          const seed = 400000 + i * 107;
+          const vb = (mode === 2 || mode === 4 || mode === 7 || mode === 11) ? '0 0 140 140' : '0 0 220 90';
+          return {
+            id: 'dot-p-' + pad4(i + 1),
+            name: dotNames[mode] + ' ' + pad4(i + 1),
+            cat: '點陣',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              let out = '';
+              if (mode === 0) {
+                const n = 8 + Math.floor(rng() * 18);
+                for (let k = 0; k < n; k++) {
+                  const x = 12 + rng() * 196;
+                  const y = 10 + rng() * 70;
+                  const r = 1.8 + rng() * 6.4;
+                  out += k % 4 === 0
+                    ? '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="none" stroke="' + c + '" stroke-width="1.7"/>'
+                    : '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 1) {
+                const cols = 7 + (i % 7);
+                const rows = 3 + (i % 4);
+                for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
+                  const modeDir = i % 3;
+                  const t = modeDir === 0 ? col / (cols - 1) : modeDir === 1 ? 1 - col / (cols - 1) : 1 - Math.abs(col / (cols - 1) - 0.5) * 2;
+                  out += '<circle cx="' + f1(14 + (col / (cols - 1)) * 192) + '" cy="' + f1(14 + (r / (rows - 1)) * 62) + '" r="' + f1(1.1 + t * 5.2) + '" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 2) {
+                const rings = 1 + (i % 4);
+                for (let rg = 0; rg < rings; rg++) {
+                  const radRing = 18 + rg * (46 / rings);
+                  const cnt = 6 + rg * (4 + (i % 3));
+                  for (let k = 0; k < cnt; k++) {
+                    const a = (k / cnt) * Math.PI * 2 + rg * 0.25 + rng() * 0.08;
+                    out += '<circle cx="' + f1(70 + Math.cos(a) * radRing) + '" cy="' + f1(70 + Math.sin(a) * radRing) + '" r="' + f1(2 + (rings - rg) * 0.85) + '" fill="' + c + '"/>';
+                  }
+                }
+                return out;
+              }
+              if (mode === 3) {
+                const streams = 1 + (i % 4);
+                const freq = 0.35 + rng() * 0.6;
+                const amp = 8 + rng() * 14;
+                for (let s = 0; s < streams; s++) {
+                  for (let k = 0; k < 15; k++) {
+                    out += '<circle cx="' + f1(14 + k * 13.5) + '" cy="' + f1(45 + (s - (streams - 1) / 2) * 14 + Math.sin(k * freq + s) * amp) + '" r="' + f1(2 + rng() * 2.5) + '" fill="' + c + '"/>';
+                  }
+                }
+                return out;
+              }
+              if (mode === 4) {
+                const cnt = 18 + Math.floor(rng() * 28);
+                const spread = 8 + rng() * 3.5;
+                for (let k = 1; k <= cnt; k++) {
+                  const a = k * 2.39996;
+                  const r = Math.sqrt(k) * spread;
+                  if (r > 58) break;
+                  out += '<circle cx="' + f1(70 + Math.cos(a) * r) + '" cy="' + f1(70 + Math.sin(a) * r) + '" r="' + f1(1.8 + (k / cnt) * 3) + '" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 5) {
+                for (let r = 0; r < 5; r++) for (let col = 0; col < 10; col++) {
+                  const diag = (col / 9 + r / 4) / 2;
+                  if (diag < 0.3 + rng() * 0.42) {
+                    out += '<circle cx="' + f1(16 + col * 20.5) + '" cy="' + f1(14 + r * 15.5) + '" r="' + f1(1.6 + (1 - diag) * 3.6) + '" fill="' + c + '"/>';
+                  }
+                }
+                return out;
+              }
+              if (mode === 6) {
+                const cnt = 26 + Math.floor(rng() * 28);
+                for (let k = 0; k < cnt; k++) {
+                  const angle = rng() * Math.PI * 2;
+                  const dist = Math.pow(rng(), 0.65);
+                  out += '<circle cx="' + f1(110 + Math.cos(angle) * dist * 96) + '" cy="' + f1(45 + Math.sin(angle) * dist * 35) + '" r="' + f1(0.8 + rng() * 3) + '" fill="' + c + '" opacity="' + f2(0.4 + rng() * 0.55) + '"/>';
+                }
+                return out;
+              }
+              if (mode === 7) {
+                const lim = 2 + (i % 2);
+                const step = lim === 2 ? 22 : 17;
+                for (let r = -lim; r <= lim; r++) for (let col = -lim; col <= lim; col++) {
+                  if (Math.abs(r) + Math.abs(col) <= lim) {
+                    out += '<circle cx="' + f1(70 + col * step) + '" cy="' + f1(70 + r * step) + '" r="' + f1(2.6 + (lim - Math.abs(r)) * 0.8 + rng() * 0.5) + '" fill="' + c + '"/>';
+                  }
+                }
+                return out;
+              }
+              if (mode === 8) {
+                const cnt = 10 + (i % 9);
+                const freq = 2.5 + rng() * 3.5;
+                for (let k = 0; k < cnt; k++) {
+                  const t = k / (cnt - 1);
+                  out += '<circle cx="' + f1(16 + t * 188) + '" cy="' + f1(45 + Math.sin(t * freq) * 18) + '" r="' + f1(8.5 * (1 - t) + 1.1) + '" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 9) {
+                const cols = 7 + (i % 6);
+                for (let k = 0; k < cols; k++) {
+                  const x = 16 + (k / (cols - 1)) * 188;
+                  out += '<circle cx="' + f1(x) + '" cy="14" r="' + f1(2.2 + rng() * 1.8) + '" fill="' + c + '"/><circle cx="' + f1(x) + '" cy="76" r="' + f1(2.2 + rng() * 1.8) + '" fill="' + c + '"/>';
+                }
+                return out + '<circle cx="16" cy="45" r="3" fill="' + c + '"/><circle cx="204" cy="45" r="3" fill="' + c + '"/>';
+              }
+              if (mode === 10) {
+                for (let r = 0; r < 3; r++) for (let col = 0; col < 7; col++) {
+                  const x = 22 + col * 29;
+                  const y = 18 + r * 27;
+                  if ((r + col + i) % 2 === 0) out += '<circle cx="' + x + '" cy="' + y + '" r="' + f1(2.5 + rng() * 1.6) + '" fill="' + c + '"/>';
+                  else out += '<path d="M' + (x - 4) + ' ' + y + 'H' + (x + 4) + 'M' + x + ' ' + (y - 4) + 'V' + (y + 4) + '" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              const bubbles = 4 + (i % 5);
+              for (let k = 0; k < bubbles; k++) {
+                out += '<circle cx="' + f1(28 + rng() * 84) + '" cy="' + f1(28 + rng() * 84) + '" r="' + f1(8 + rng() * 24) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.3 + rng() * 1.4) + '"/>';
+              }
+              return out;
+            }
+          };
+        });
+
+        // 5. 線條 1,200 款
+        const lines = Array.from({ length: 1200 }, (_, i) => {
+          const mode = i % 12;
+          const seed = 500000 + i * 109;
+          const vb = (mode === 4 || mode === 7) ? '0 0 140 140' : '0 0 220 70';
+          return {
+            id: 'line-p-' + pad4(i + 1),
+            name: lineNames[mode] + ' ' + pad4(i + 1),
+            cat: '線條',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const count = 1 + (i % 4);
+                const freq = 0.035 + rng() * 0.065;
+                const amp = 6 + rng() * 16;
+                let out = '';
+                for (let l = 0; l < count; l++) {
+                  const yBase = 35 + (l - (count - 1) / 2) * (count === 4 ? 8 : 11);
+                  const pts = [];
+                  for (let x = 10; x <= 210; x += 8) pts.push([x, yBase + Math.sin(x * freq + l * 0.65) * amp]);
+                  out += '<path d="' + polyPath(pts, false) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 1.8) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 1) {
+                const steps = 6 + (i % 9);
+                const pts = [];
+                for (let k = 0; k <= steps; k++) pts.push([12 + (k / steps) * 196, 35 + (rng() - 0.5) * 48]);
+                return '<path d="' + polyPath(pts, false) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 2.6) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+              }
+              if (mode === 2) {
+                const segs = 5 + (i % 10);
+                const count = 1 + (i % 3);
+                let out = '';
+                for (let l = 0; l < count; l++) {
+                  const yOff = (l - (count - 1) / 2) * 12;
+                  const pts = [];
+                  for (let k = 0; k <= segs; k++) pts.push([14 + (k / segs) * 192, (k % 2 === 0 ? 18 : 52) + yOff]);
+                  out += '<path d="' + polyPath(pts, false) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 1.2) + '" stroke-linecap="round" stroke-linejoin="miter"/>';
+                }
+                return out;
+              }
+              if (mode === 3) {
+                const n = 4 + (i % 10);
+                const skew = 12 + rng() * 26;
+                let out = '';
+                for (let k = 0; k < n; k++) {
+                  const x = 14 + (k / (n - 1)) * (192 - skew);
+                  out += '<line x1="' + f1(x) + '" y1="56" x2="' + f1(x + skew) + '" y2="14" stroke="' + c + '" stroke-width="' + f1(1.6 + rng() * 3) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 4) {
+                const rings = 2 + (i % 6);
+                let out = '';
+                for (let k = 0; k < rings; k++) {
+                  const r = 18 + k * (98 / rings);
+                  out += '<path d="M20 ' + f1(120 - r) + ' A' + f1(r) + ' ' + f1(r) + ' 0 0 1 ' + f1(20 + r) + ' 120" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 1.5) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 5) {
+                const p1 = 3 + (i % 14);
+                const p2 = 5 + (i % 9);
+                return '<line x1="12" y1="35" x2="208" y2="35" stroke="' + c + '" stroke-width="' + f1(2.5 + rng() * 5) + '" stroke-linecap="round" stroke-dasharray="' + p1 + ' ' + p2 + ' ' + (p1 * 2) + ' ' + p2 + '"/>';
+              }
+              if (mode === 6) {
+                const bow = (rng() - 0.5) * 22;
+                return '<path d="M10 24 Q110 ' + f1(24 + bow) + ' 210 24" fill="none" stroke="' + c + '" stroke-width="' + f1(2.6 + rng() * 1.8) + '" stroke-linecap="round"/>'
+                  + '<path d="M24 44 Q110 ' + f1(44 + bow * 0.7) + ' 196 44" fill="none" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round"/>';
+              }
+              if (mode === 7) {
+                const pts = [];
+                const turns = 1.6 + rng() * 3.2;
+                for (let k = 0; k <= 46; k++) {
+                  const t = k / 46;
+                  const a = t * turns * Math.PI * 2;
+                  const r = 6 + t * 50;
+                  pts.push([70 + Math.cos(a) * r, 70 + Math.sin(a) * r]);
+                }
+                return '<path d="' + polyPath(pts, false) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.8 + rng() * 1.6) + '" stroke-linecap="round"/>';
+              }
+              if (mode === 8) {
+                let out = '';
+                const layers = 2 + (i % 5);
+                for (let l = 0; l < layers; l++) {
+                  const yb = 14 + l * (42 / Math.max(1, layers - 1));
+                  out += '<path d="M8 ' + f1(yb) + ' Q64 ' + f1(yb - 12 + rng() * 24) + ' 110 ' + f1(yb) + ' T212 ' + f1(yb) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.4 + rng() * 1.1) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 9) {
+                return '<path d="M16 ' + f1(20 + rng() * 32) + ' Q30 16 56 35 T110 35 T164 35 T204 ' + f1(16 + rng() * 34) + '" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="35" r="3.5" fill="' + c + '"/><circle cx="204" cy="35" r="3.5" fill="' + c + '"/>';
+              }
+              if (mode === 10) {
+                const bars = 12 + (i % 10);
+                let out = '';
+                for (let k = 0; k < bars; k++) {
+                  const x = 14 + (k / (bars - 1)) * 192;
+                  const h = 8 + rng() * 44;
+                  out += '<line x1="' + f1(x) + '" y1="' + f1(35 - h / 2) + '" x2="' + f1(x) + '" y2="' + f1(35 + h / 2) + '" stroke="' + c + '" stroke-width="' + f1(2.2 + rng() * 2.5) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              const coils = 5 + (i % 5);
+              let d = 'M12 35';
+              for (let k = 0; k < coils; k++) {
+                const x1 = 12 + (k / coils) * 196;
+                const x2 = 12 + ((k + 1) / coils) * 196;
+                const mx = (x1 + x2) / 2;
+                d += ' C' + f1(x1 + 10) + ' ' + f1(6 + rng() * 8) + ' ' + f1(x2 + 6) + ' ' + f1(6 + rng() * 8) + ' ' + f1(mx) + ' 35'
+                  + ' C' + f1(mx - 10) + ' ' + f1(64 - rng() * 8) + ' ' + f1(mx + 10) + ' ' + f1(64 - rng() * 8) + ' ' + f1(x2) + ' 35';
+              }
+              return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>';
+            }
+          };
+        });
+
+        // 6. 霧氣 1,000 款
+        const fogs = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 600000 + i * 113;
+          const vb = (mode === 0 || mode === 3 || mode === 8) ? '0 0 160 160' : '0 0 240 120';
+          return {
+            id: 'fog-p-' + pad4(i + 1),
+            name: fogNames[mode] + ' ' + pad4(i + 1),
+            cat: '霧氣',
+            vb: vb,
+            renderInner: function (c, prefix) {
+              const rng = createRng(seed);
+              const gid = 'fg-' + (prefix || 's') + '-' + pad4(i + 1) + '-' + safeIdStr(c);
+              if (mode === 0) {
+                const cx = 80 + (rng() - 0.5) * 28;
+                const cy = 80 + (rng() - 0.5) * 28;
+                return '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="' + f2(0.55 + rng() * 0.35) + '"/><stop offset="48%" stop-color="' + c + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'
+                  + '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(48 + rng() * 28) + '" fill="url(#' + gid + ')"/>';
+              }
+              if (mode === 1) {
+                let out = '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.72"/><stop offset="55%" stop-color="' + c + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>';
+                const puffs = 3 + (i % 5);
+                for (let k = 0; k < puffs; k++) {
+                  out += '<ellipse cx="' + f1(42 + (k / Math.max(1, puffs - 1)) * 156 + (rng() - 0.5) * 22) + '" cy="' + f1(58 + (rng() - 0.5) * 32) + '" rx="' + f1(38 + rng() * 28) + '" ry="' + f1(22 + rng() * 22) + '" fill="url(#' + gid + ')"/>';
+                }
+                return out;
+              }
+              if (mode === 2) {
+                let out = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="240" y2="0"><stop offset="0%" stop-color="' + c + '" stop-opacity="0"/><stop offset="30%" stop-color="' + c + '" stop-opacity="0.74"/><stop offset="70%" stop-color="' + c + '" stop-opacity="0.68"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>';
+                const bands = 2 + (i % 4);
+                for (let k = 0; k < bands; k++) {
+                  const y = 24 + k * (72 / Math.max(1, bands - 1));
+                  out += '<rect x="' + f1(rng() * 24) + '" y="' + f1(y - 12) + '" width="' + f1(190 + rng() * 44) + '" height="' + f1(18 + rng() * 20) + '" rx="16" fill="url(#' + gid + ')" opacity="' + f2(0.45 + rng() * 0.45) + '"/>';
+                }
+                return out;
+              }
+              if (mode === 3) {
+                const cx = i % 2 === 0 ? 36 + rng() * 18 : 106 + rng() * 18;
+                const cy = i % 4 < 2 ? 36 + rng() * 18 : 106 + rng() * 18;
+                return '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.85"/><stop offset="52%" stop-color="' + c + '" stop-opacity="0.32"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs><circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="98" fill="url(#' + gid + ')"/>';
+              }
+              if (mode === 4) {
+                const y1 = 34 + (rng() - 0.5) * 20;
+                const y2 = 76 + (rng() - 0.5) * 20;
+                return '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="240" y2="0"><stop offset="0%" stop-color="' + c + '" stop-opacity="0"/><stop offset="28%" stop-color="' + c + '" stop-opacity="0.76"/><stop offset="72%" stop-color="' + c + '" stop-opacity="0.72"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>'
+                  + '<path d="M10 ' + f1(y1) + ' Q78 ' + f1(y1 - 24) + ' 136 ' + f1(y1 + 6) + ' T230 ' + f1(y1 - 6) + '" fill="none" stroke="url(#' + gid + ')" stroke-width="' + f1(18 + rng() * 18) + '" stroke-linecap="round"/>'
+                  + '<path d="M18 ' + f1(y2) + ' Q92 ' + f1(y2 + 22) + ' 150 ' + f1(y2 - 8) + ' T226 ' + f1(y2 + 6) + '" fill="none" stroke="url(#' + gid + ')" stroke-width="' + f1(12 + rng() * 14) + '" stroke-linecap="round"/>';
+              }
+              if (mode === 5) {
+                return '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.78"/><stop offset="52%" stop-color="' + c + '" stop-opacity="0.3"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'
+                  + '<ellipse cx="120" cy="60" rx="' + f1(78 + rng() * 24) + '" ry="' + f1(38 + rng() * 14) + '" fill="url(#' + gid + ')"/>'
+                  + '<circle cx="' + f1(58 + rng() * 38) + '" cy="' + f1(38 + rng() * 20) + '" r="38" fill="url(#' + gid + ')"/>'
+                  + '<circle cx="' + f1(140 + rng() * 36) + '" cy="' + f1(62 + rng() * 20) + '" r="36" fill="url(#' + gid + ')"/>';
+              }
+              if (mode === 6) {
+                return '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.75"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'
+                  + '<circle cx="' + f1(68 + rng() * 24) + '" cy="' + f1(58 + (rng() - 0.5) * 20) + '" r="' + f1(48 + rng() * 14) + '" fill="url(#' + gid + ')"/>'
+                  + '<circle cx="' + f1(152 + rng() * 24) + '" cy="' + f1(62 + (rng() - 0.5) * 20) + '" r="' + f1(44 + rng() * 14) + '" fill="url(#' + gid + ')"/>';
+              }
+              if (mode === 7) {
+                let out = '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="0"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.78"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>';
+                const cols = 3 + (i % 3);
+                for (let k = 0; k < cols; k++) {
+                  const w = 36 + rng() * 28;
+                  out += '<rect x="' + f1(22 + (k / Math.max(1, cols - 1)) * (196 - w)) + '" y="' + f1(6 + rng() * 26) + '" width="' + f1(w) + '" height="' + f1(86 + rng() * 24) + '" rx="18" fill="url(#' + gid + ')" opacity="' + f2(0.55 + rng() * 0.4) + '"/>';
+                }
+                return out;
+              }
+              if (mode === 8) {
+                return '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0"/><stop offset="52%" stop-color="' + c + '" stop-opacity="0.68"/><stop offset="76%" stop-color="' + c + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>'
+                  + '<circle cx="80" cy="80" r="' + f1(64 + rng() * 12) + '" fill="url(#' + gid + ')"/>';
+              }
+              let out = '<defs><radialGradient id="' + gid + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.76"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient></defs>';
+              const cnt = 5 + (i % 5);
+              for (let k = 0; k < cnt; k++) {
+                out += '<circle cx="' + f1(38 + rng() * 164) + '" cy="' + f1(26 + rng() * 68) + '" r="' + f1(18 + rng() * 26) + '" fill="url(#' + gid + ')"/>';
+              }
+              return out;
+            }
+          };
+        });
+
+        // 7. 雲朵 1,000 款
+        const clouds = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 700000 + i * 127;
+          const vb = mode === 5 ? '0 0 220 70' : '0 0 180 108';
+          return {
+            id: 'cloud-p-' + pad4(i + 1),
+            name: cloudNames[mode] + ' ' + pad4(i + 1),
+            cat: '雲朵',
+            vb: vb,
+            renderInner: function (c, prefix) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const w = 90 + rng() * 44;
+                return '<path d="' + cumulusCloudPath((180 - w) / 2, 86, w, 3 + (i % 4), rng) + '" fill="' + c + '"/>';
+              }
+              if (mode === 1) {
+                const w = 94 + rng() * 40;
+                return '<path d="' + cumulusCloudPath((180 - w) / 2, 86, w, 3 + (i % 3), rng) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2 + rng() * 2.5) + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (i % 3 === 0 ? '6 4' : 'none') + '"/>';
+              }
+              if (mode === 2) {
+                const bumps = 3 + (i % 3);
+                const pts = [[28, 84]];
+                for (let k = 0; k <= bumps * 4; k++) {
+                  const t = k / (bumps * 4);
+                  pts.push([28 + 124 * t, 74 - Math.sin(t * Math.PI) * (32 + rng() * 8) - Math.abs(Math.sin(t * Math.PI * bumps)) * 17]);
+                }
+                pts.push([152, 84]);
+                return crayonStrokeSvg(pts, c, 3.6 + rng() * 2.5, rng, true);
+              }
+              if (mode === 3) {
+                return '<path d="' + cumulusCloudPath(28 + rng() * 14, 72, 92, 3, rng) + '" fill="' + c + '" opacity="0.45"/>'
+                  + '<path d="' + cumulusCloudPath(56 + rng() * 14, 90, 92, 3, rng) + '" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linejoin="round"/>';
+              }
+              if (mode === 4) {
+                const w1 = 60 + rng() * 52;
+                const w2 = 100 + rng() * 48;
+                const w3 = 72 + rng() * 50;
+                return '<rect x="' + f1(90 - w1 / 2) + '" y="24" width="' + f1(w1) + '" height="22" rx="11" fill="' + c + '"/>'
+                  + '<rect x="' + f1(90 - w2 / 2) + '" y="44" width="' + f1(w2) + '" height="24" rx="12" fill="' + c + '"/>'
+                  + '<rect x="' + f1(90 - w3 / 2) + '" y="66" width="' + f1(w3) + '" height="18" rx="9" fill="' + c + '"/>';
+              }
+              if (mode === 5) {
+                let out = '';
+                const n = 2 + (i % 3);
+                for (let k = 0; k < n; k++) {
+                  const w = 96 + rng() * 84;
+                  out += '<rect x="' + f1(16 + rng() * (204 - w)) + '" y="' + (14 + k * (42 / Math.max(1, n - 1))) + '" width="' + f1(w) + '" height="' + f1(7 + rng() * 7) + '" rx="8" fill="' + c + '"/>';
+                }
+                return out;
+              }
+              if (mode === 6) {
+                const p = cumulusCloudPath(36 + rng() * 8, 66, 100, 3 + (i % 2), rng);
+                let drops = '';
+                const dn = 4 + (i % 4);
+                for (let k = 0; k < dn; k++) {
+                  const dx = 48 + (k / Math.max(1, dn - 1)) * 84;
+                  const dy = 78 + (k % 2) * 8;
+                  drops += i % 2 === 0
+                    ? '<circle cx="' + f1(dx) + '" cy="' + dy + '" r="' + f1(2.5 + rng() * 1.4) + '" fill="' + c + '"/>'
+                    : '<line x1="' + f1(dx) + '" y1="' + (dy - 4) + '" x2="' + f1(dx - 4) + '" y2="' + (dy + 6) + '" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>';
+                }
+                return '<path d="' + p + '" fill="' + (i % 3 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.3" stroke-linejoin="round"/>' + drops;
+              }
+              if (mode === 7) {
+                return '<path d="' + cumulusCloudPath(14 + rng() * 8, 62, 62, 3, rng) + '" fill="' + c + '" opacity="0.65"/>'
+                  + '<path d="' + cumulusCloudPath(94 + rng() * 10, 54, 60, 3, rng) + '" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<path d="' + cumulusCloudPath(52 + rng() * 10, 92, 68, 3, rng) + '" fill="' + c + '"/>';
+              }
+              if (mode === 8) {
+                const cx = 112 + (rng() - 0.5) * 16;
+                const orb = i % 2 === 0
+                  ? '<circle cx="' + f1(cx) + '" cy="36" r="' + f1(18 + rng() * 6) + '" fill="' + c + '" opacity="0.55"/>'
+                  : '<circle cx="' + f1(cx) + '" cy="36" r="' + f1(18 + rng() * 6) + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>';
+                return orb + '<path d="' + cumulusCloudPath(34, 86, 108, 3 + (i % 2), rng) + '" fill="' + c + '"/>';
+              }
+              const cpId = 'ccp-' + (prefix || 's') + '-' + pad4(i + 1) + '-' + safeIdStr(c);
+              const cp = cumulusCloudPath(34, 86, 112, 3 + (i % 2), rng);
+              let lines = '';
+              for (let y = 16; y <= 90; y += 8 + (i % 4)) lines += '<line x1="20" y1="' + y + '" x2="160" y2="' + (y - 6) + '" stroke="' + c + '" stroke-width="2.6"/>';
+              return '<defs><clipPath id="' + cpId + '"><path d="' + cp + '"/></clipPath></defs><g clip-path="url(#' + cpId + ')">' + lines + '</g><path d="' + cp + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>';
+            }
+          };
+        });
+
+        // 8. 幾何 700 款
+        const geos = Array.from({ length: 700 }, (_, i) => {
+          const mode = i % 7;
+          const seed = 800000 + i * 131;
+          const vb = (mode === 1) ? '0 0 120 140' : '0 0 140 120';
+          return {
+            id: 'geo-p-' + pad4(i + 1),
+            name: geoNames[mode] + ' ' + pad4(i + 1),
+            cat: '幾何',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const sides = 3 + (i % 6);
+                const rings = 2 + (i % 3);
+                const rot = rng() * Math.PI;
+                let out = '';
+                for (let k = 0; k < rings; k++) {
+                  out += '<polygon points="' + regularPolyPts(70, 60, sides, 48 - k * (34 / rings), rot + k * 0.14).map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.6 + rng() * 1.4) + '"/>';
+                }
+                return out;
+              }
+              if (mode === 1) {
+                const w = 52 + rng() * 34;
+                const x1 = 60 - w / 2;
+                const x2 = 60 + w / 2;
+                return '<path d="M' + f1(x1) + ' 130 V58 A' + f1(w / 2) + ' ' + f1(w / 2) + ' 0 0 1 ' + f1(x2) + ' 58 V130" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<path d="M' + f1(x1 + 12) + ' 130 V64 A' + f1(w / 2 - 12) + ' ' + f1(w / 2 - 12) + ' 0 0 1 ' + f1(x2 - 12) + ' 64 V130" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-dasharray="4 3"/>'
+                  + '<line x1="60" y1="8" x2="60" y2="132" stroke="' + c + '" stroke-width="1" stroke-dasharray="3 3"/>';
+              }
+              if (mode === 2) {
+                const r = 34 + rng() * 14;
+                return '<path d="M' + f1(70 - r) + ' 96 A' + f1(r) + ' ' + f1(r) + ' 0 0 1 ' + f1(70 + r) + ' 96 Z" fill="' + c + '" opacity="0.28"/>'
+                  + '<circle cx="' + f1(70 + (rng() - 0.5) * 28) + '" cy="' + f1(34 + rng() * 12) + '" r="' + f1(10 + rng() * 8) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<line x1="16" y1="96" x2="124" y2="96" stroke="' + c + '" stroke-width="2.2"/>';
+              }
+              if (mode === 3) {
+                const off = 10 + rng() * 18;
+                return '<rect x="' + f1(20) + '" y="' + f1(16) + '" width="82" height="66" rx="' + (i % 3 * 8) + '" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<rect x="' + f1(20 + off) + '" y="' + f1(16 + off) + '" width="82" height="66" rx="' + (i % 3 * 8) + '" fill="none" stroke="' + c + '" stroke-width="1.8" stroke-dasharray="' + (i % 2 === 0 ? '4 4' : 'none') + '"/>';
+              }
+              if (mode === 4) {
+                const r = 36 + rng() * 14;
+                const pts = regularPolyPts(70, 60, 6, r, Math.PI / 6);
+                return '<polygon points="' + pts.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ') + '" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<path d="M' + f1(pts[5][0]) + ' ' + f1(pts[5][1]) + ' L70 60 L' + f1(pts[1][0]) + ' ' + f1(pts[1][1]) + ' M70 60 L' + f1(pts[3][0]) + ' ' + f1(pts[3][1]) + '" fill="none" stroke="' + c + '" stroke-width="1.7"/>';
+              }
+              if (mode === 5) {
+                const rays = 4 + (i % 5);
+                let out = '<path d="M22 102 A82 82 0 0 1 104 20 M22 102 A56 56 0 0 1 78 46 M22 102 A30 30 0 0 1 52 72" fill="none" stroke="' + c + '" stroke-width="1.8"/>';
+                for (let k = 0; k <= rays; k++) {
+                  const a = -Math.PI / 2 + (k / rays) * (Math.PI / 2);
+                  out += '<line x1="22" y1="102" x2="' + f1(22 + Math.cos(a) * 90) + '" y2="' + f1(102 + Math.sin(a) * 90) + '" stroke="' + c + '" stroke-width="1.3"/>';
+                }
+                return out;
+              }
+              const steps = 3 + (i % 4);
+              let d = 'M16 102';
+              for (let k = 0; k < steps; k++) {
+                const x = 16 + (k / steps) * 108;
+                const y = 102 - ((k + 1) / steps) * 76;
+                d += ' V' + f1(y) + ' H' + f1(x + 108 / steps);
+              }
+              return '<path d="' + d + ' V102 Z" fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="miter"/>';
+            }
+          };
+        });
+
+        // 9. 框線標籤 700 款
+        const frames = Array.from({ length: 700 }, (_, i) => {
+          const mode = i % 7;
+          const seed = 900000 + i * 137;
+          const vb = (mode === 3 || mode === 4) ? '0 0 120 120' : '0 0 200 100';
+          return {
+            id: 'frame-p-' + pad4(i + 1),
+            name: frameNames[mode] + ' ' + pad4(i + 1),
+            cat: '框線標籤',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const len = 18 + rng() * 18;
+                return '<path d="M12 ' + f1(12 + len) + ' V12 H' + f1(12 + len) + ' M' + f1(188 - len) + ' 12 H188 V' + f1(12 + len) + ' M188 ' + f1(88 - len) + ' V88 H' + f1(188 - len) + ' M' + f1(12 + len) + ' 88 H12 V' + f1(88 - len) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2 + rng() * 1.8) + '" stroke-linecap="square"/>';
+              }
+              if (mode === 1) {
+                const r = 8 + rng() * 7;
+                return '<path d="M12 12 H188 V' + f1(50 - r) + ' A' + f1(r) + ' ' + f1(r) + ' 0 0 0 188 ' + f1(50 + r) + ' V88 H12 V' + f1(50 + r) + ' A' + f1(r) + ' ' + f1(r) + ' 0 0 0 12 ' + f1(50 - r) + ' Z" fill="none" stroke="' + c + '" stroke-width="2" stroke-dasharray="' + (i % 2 === 0 ? '5 4' : 'none') + '"/>';
+              }
+              if (mode === 2) {
+                const rx = 18 + rng() * 20;
+                return '<rect x="10" y="14" width="180" height="72" rx="' + f1(rx) + '" fill="none" stroke="' + c + '" stroke-width="2.2"/>'
+                  + '<rect x="18" y="22" width="164" height="56" rx="' + f1(Math.max(8, rx - 8)) + '" fill="none" stroke="' + c + '" stroke-width="1.2" stroke-dasharray="' + (i % 2 === 0 ? '3 3' : 'none') + '"/>';
+              }
+              if (mode === 3) {
+                const r = 42 + rng() * 8;
+                return '<circle cx="60" cy="60" r="' + f1(r) + '" fill="none" stroke="' + c + '" stroke-width="2.4"/>'
+                  + '<circle cx="60" cy="60" r="' + f1(r - 9) + '" fill="none" stroke="' + c + '" stroke-width="1.3" stroke-dasharray="' + (i % 2 === 0 ? '4 3' : 'none') + '"/>'
+                  + '<line x1="26" y1="60" x2="94" y2="60" stroke="' + c + '" stroke-width="1.5"/>';
+              }
+              if (mode === 4) {
+                const teeth = 10 + (i % 8);
+                const pts = starPts(60, 60, teeth, 48, 40 + rng() * 3, rng() * 0.4);
+                return '<path d="' + polyPath(pts, true) + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/><circle cx="60" cy="60" r="28" fill="none" stroke="' + c + '" stroke-width="1.4"/>';
+              }
+              if (mode === 5) {
+                const tx = i % 3 === 0 ? 46 : (i % 3 === 1 ? 94 : 142);
+                return '<path d="M18 14 H182 A10 10 0 0 1 192 24 V60 A10 10 0 0 1 182 70 H' + (tx + 16) + ' L' + (tx - 6) + ' 88 V70 H18 A10 10 0 0 1 8 60 V24 A10 10 0 0 1 18 14 Z" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/>';
+              }
+              const cut = 14 + rng() * 14;
+              return '<path d="M12 18 H188 L' + f1(188 - cut) + ' 50 L188 82 H12 L' + f1(12 + cut) + ' 50 Z" fill="' + (i % 3 === 0 ? c : 'none') + '" fill-opacity="0.18" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"/>';
+            }
+          };
+        });
+
+        // 10. 自然塗鴉 700 款
+        const naturals = Array.from({ length: 700 }, (_, i) => {
+          const mode = i % 7;
+          const seed = 950000 + i * 139;
+          const vb = (mode === 1 || mode === 2 || mode === 4) ? '0 0 200 90' : '0 0 130 130';
+          return {
+            id: 'nat-p-' + pad4(i + 1),
+            name: natNames[mode] + ' ' + pad4(i + 1),
+            cat: '自然塗鴉',
+            vb: vb,
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const pairs = 2 + (i % 3);
+                let out = '<path d="M65 118 Q62 66 68 14" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>';
+                for (let k = 0; k < pairs; k++) {
+                  const y = 92 - k * (54 / pairs);
+                  out += '<path d="M65 ' + f1(y) + ' Q34 ' + f1(y - 6) + ' 32 ' + f1(y - 24) + ' Q56 ' + f1(y - 22) + ' 65 ' + f1(y) + ' Z" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.3" stroke="' + c + '" stroke-width="1.8"/>';
+                  out += '<path d="M65 ' + f1(y - 10) + ' Q96 ' + f1(y - 16) + ' 98 ' + f1(y - 34) + ' Q74 ' + f1(y - 32) + ' 65 ' + f1(y - 10) + ' Z" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.3" stroke="' + c + '" stroke-width="1.8"/>';
+                }
+                return out;
+              }
+              if (mode === 1) {
+                let out = '';
+                const layers = 2 + (i % 3);
+                for (let k = 0; k < layers; k++) {
+                  const y = 66 + k * 8;
+                  out += '<path d="M10 ' + y + ' Q' + f1(48 + rng() * 20) + ' ' + f1(14 + k * 14 + rng() * 14) + ' 96 ' + f1(46 + k * 8) + ' T190 ' + f1(38 + k * 10) + '" fill="none" stroke="' + c + '" stroke-width="' + f1(2.2 - k * 0.4) + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              if (mode === 2) {
+                return '<circle cx="34" cy="45" r="16" fill="none" stroke="' + c + '" stroke-width="2"/>'
+                  + '<path d="M78 29 A16 16 0 1 0 78 61 A10 16 0 1 1 78 29 Z" fill="' + c + '"/>'
+                  + '<circle cx="122" cy="45" r="16" fill="' + c + '"/>'
+                  + '<path d="M166 29 A16 16 0 1 1 166 61 A10 16 0 1 0 166 29 Z" fill="' + c + '"/>';
+              }
+              if (mode === 3) {
+                const count = 3 + (i % 3);
+                let out = '';
+                for (let k = 0; k < count; k++) {
+                  const rx = 44 - k * (28 / count) + (rng() - 0.5) * 6;
+                  const y = 104 - k * (72 / count);
+                  out += '<ellipse cx="' + f1(65 + (rng() - 0.5) * 10) + '" cy="' + f1(y) + '" rx="' + f1(rx) + '" ry="' + f1(12 + rng() * 3) + '" fill="' + (i % 2 === 0 && k % 2 === 0 ? c : 'none') + '" fill-opacity="0.3" stroke="' + c + '" stroke-width="2.2"/>';
+                }
+                return out;
+              }
+              if (mode === 4) {
+                const rings = 2 + (i % 3);
+                let out = '';
+                for (let k = 0; k < rings; k++) {
+                  out += '<ellipse cx="100" cy="45" rx="' + f1(24 + k * (60 / rings)) + '" ry="' + f1(10 + k * (22 / rings)) + '" fill="none" stroke="' + c + '" stroke-width="1.9"/>';
+                }
+                return out;
+              }
+              if (mode === 5) {
+                const pts = [];
+                const lobes = 6 + (i % 5);
+                for (let k = 0; k < lobes * 2; k++) {
+                  const a = (k / (lobes * 2)) * Math.PI * 2;
+                  const r = 34 + Math.sin(k * 1.3 + rng()) * 12 + rng() * 6;
+                  pts.push([65 + Math.cos(a) * r, 65 + Math.sin(a) * r]);
+                }
+                return '<path d="' + polyPath(pts, true) + '" fill="' + (i % 2 === 0 ? c : 'none') + '" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/>';
+              }
+              return '<path d="M26 112 Q60 64 88 18 M42 84 L66 76 M50 64 L78 54 M58 44 L82 36 M44 82 L38 60 M54 60 L50 40" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"/>';
+            }
+          };
+        });
+
+        // 交錯排列，讓「全部」分類一開始就同時呈現 10 大系列
+        const buckets = [crayons, stars, hearts, dots, lines, fogs, clouds, geos, frames, naturals];
+        const maxLen = Math.max.apply(null, buckets.map((b) => b.length));
+        const all = [];
+        for (let i = 0; i < maxLen; i++) {
+          for (let b = 0; b < buckets.length; b++) {
+            if (i < buckets[b].length) all.push(buckets[b][i]);
+          }
+        }
+        return all;
+      }
+
+      /** 分批非同步生成字串區塊，避免匯出 10,000 筆時凍結畫面 */
+      async function buildInChunks(list, fn, onProgress) {
+        const CHUNK = 400;
+        const chunks = [];
+        for (let i = 0; i < list.length; i += CHUNK) {
+          const end = Math.min(list.length, i + CHUNK);
+          let buf = '';
+          for (let j = i; j < end; j++) {
+            buf += fn(list[j], j);
+          }
+          chunks.push(buf);
+          if (onProgress) onProgress(end, list.length);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+        return chunks;
+      }
+
+      /** 產生獨立可複製的完整 SVG 字串 */
+      function buildStandaloneSvg(asset, color, prefix) {
+        const parts = asset.vb.split(/\s+/).map(Number);
+        const w = parts[2] > 0 ? parts[2] : 180;
+        const h = parts[3] > 0 ? parts[3] : 100;
+        const inner = asset.renderInner(color, prefix || 'exp');
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + asset.vb + '" width="' + w + '" height="' + h + '">' + inner + '</svg>';
+      }
+
+      /** 轉換為可直接貼進 React JSX 的屬性格式 */
+      function toJsxSvg(svg) {
+        return svg
+          .replace(/xmlns="[^"]*"\s*/g, '')
+          .replace(/stroke-width=/g, 'strokeWidth=')
+          .replace(/stroke-linecap=/g, 'strokeLinecap=')
+          .replace(/stroke-linejoin=/g, 'strokeLinejoin=')
+          .replace(/stroke-dasharray=/g, 'strokeDasharray=')
+          .replace(/stop-color=/g, 'stopColor=')
+          .replace(/stop-opacity=/g, 'stopOpacity=')
+          .replace(/clip-path=/g, 'clipPath=');
+      }
+
+      /** 轉換為 CSS/HTML 可用的 Data URL */
+      function toDataUrl(svg) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      /** 穩健剪貼簿複製（含沙盒 iframe 降級方案） */
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (err) {
+          // 改用下方 execCommand 備援
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      /** 觸發檔案下載 */
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ===== 應用程式初始化 =====
+      try {
+        const ASSETS = build10000Assets();
+        const CATEGORIES = ['全部', '蠟筆', '星星', '愛心', '點陣', '線條', '霧氣', '雲朵', '幾何', '框線標籤', '自然塗鴉'];
+        const CAT_COUNTS = {};
+        CATEGORIES.forEach((cat) => {
+          CAT_COUNTS[cat] = cat === '全部' ? ASSETS.length : ASSETS.filter((a) => a.cat === cat).length;
+        });
+
+        const state = {
+          cat: '全部',
+          query: '',
+          color: '#1E4D40',
+          useCurrentColor: false,
+          previewBg: 'white',
+          offset: 0,
+          limit: PAGE_SIZE,
+          shuffledOrder: null,
+          activeAsset: null,
+          modalFmt: 'svg',
+          isExporting: false
+        };
+
+        // DOM 參照
+        const elGrid = document.getElementById('grid');
+        const elCatRow = document.getElementById('catRow');
+        const elSearch = document.getElementById('searchInput');
+        const elJumpInput = document.getElementById('jumpInput');
+        const elJumpBtn = document.getElementById('jumpBtn');
+        const elResetOffsetBtn = document.getElementById('resetOffsetBtn');
+        const elShuffleBtn = document.getElementById('shuffleBtn');
+        const elColorPicker = document.getElementById('colorPicker');
+        const elHexInput = document.getElementById('hexInput');
+        const elCurrentColorBtn = document.getElementById('currentColorBtn');
+        const elSwatchRow = document.getElementById('swatchRow');
+        const elStatus = document.getElementById('statusText');
+        const elLoadMoreWrap = document.getElementById('loadMoreWrap');
+        const elToast = document.getElementById('toast');
+        const elThemeBtn = document.getElementById('themeToggleBtn');
+        const elModalBackdrop = document.getElementById('modalBackdrop');
+        const elModalTitle = document.getElementById('modalTitle');
+        const elModalSubtitle = document.getElementById('modalSubtitle');
+        const elModalPreview = document.getElementById('modalPreview');
+        const elModalCode = document.getElementById('modalCode');
+        const elCopyVisibleBtn = document.getElementById('copyVisibleBtn');
+        const elCopyFilteredBtn = document.getElementById('copyFilteredBtn');
+        const elDownloadTxtBtn = document.getElementById('downloadTxtBtn');
+        const elDownloadJsonBtn = document.getElementById('downloadJsonBtn');
+        const elDownloadSpriteBtn = document.getElementById('downloadSpriteBtn');
+
+        function getFilteredAssets() {
+          const base = state.shuffledOrder ? state.shuffledOrder : ASSETS;
+          const q = state.query.trim().toLowerCase();
+          return base.filter((a) => {
+            const matchCat = state.cat === '全部' || a.cat === state.cat;
+            const matchQ = !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.cat.includes(q);
+            return matchCat && matchQ;
+          });
+        }
+
+        function setExportButtonsDisabled(disabled) {
+          state.isExporting = disabled;
+          elCopyVisibleBtn.disabled = disabled;
+          elCopyFilteredBtn.disabled = disabled;
+          elDownloadTxtBtn.disabled = disabled;
+          elDownloadJsonBtn.disabled = disabled;
+          elDownloadSpriteBtn.disabled = disabled;
+        }
+
+        function renderSwatches() {
+          elSwatchRow.innerHTML = '';
+          SWATCHES.forEach((hex) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn' + (!state.useCurrentColor && state.color === hex ? ' active' : '');
+            btn.style.backgroundColor = hex;
+            btn.title = hex;
+            btn.addEventListener('click', () => {
+              state.useCurrentColor = false;
+              state.color = hex;
+              elColorPicker.value = hex;
+              elHexInput.value = hex;
+              elCurrentColorBtn.classList.remove('active');
+              // 白線自動切換成黑底預覽，避免看不見
+              if (hex === '#FFFFFF' && (state.previewBg === 'white' || state.previewBg === 'paper')) {
+                setPreviewBg('dark');
+              }
+              renderSwatches();
+              renderGrid();
+              if (state.activeAsset) updateModalContent();
+            });
+            elSwatchRow.appendChild(btn);
+          });
+        }
+
+        function renderCategories() {
+          elCatRow.innerHTML = '';
+          CATEGORIES.forEach((cat) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cat-chip' + (state.cat === cat ? ' active' : '');
+            btn.innerHTML = '<span>' + cat + '</span><span class="cat-count">' + CAT_COUNTS[cat] + '</span>';
+            btn.addEventListener('click', () => {
+              state.cat = cat;
+              state.offset = 0;
+              state.limit = PAGE_SIZE;
+              renderCategories();
+              renderGrid();
+            });
+            elCatRow.appendChild(btn);
+          });
+        }
+
+        function setPreviewBg(bgMode) {
+          state.previewBg = bgMode;
+          document.querySelectorAll('.bg-switcher button').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-pbg') === bgMode);
+          });
+          document.querySelectorAll('.card-preview').forEach((el) => {
+            el.className = 'card-preview preview-surface-' + bgMode;
+          });
+          elModalPreview.className = 'modal-preview preview-surface-' + bgMode;
+        }
+
+        function renderGrid() {
+          const filtered = getFilteredAssets();
+          if (state.offset >= filtered.length) state.offset = 0;
+          const visible = filtered.slice(state.offset, state.offset + state.limit);
+          const color = getActiveColor();
+          const startNum = filtered.length ? state.offset + 1 : 0;
+          const endNum = state.offset + visible.length;
+
+          elStatus.textContent = '分類「' + state.cat + '」· 顯示 #' + startNum + '–#' + endNum + ' / 共 ' + filtered.length.toLocaleString() + ' 款（輸出色：' + color + '）';
+          elJumpInput.max = String(Math.max(1, filtered.length));
+
+          elGrid.innerHTML = '';
+          if (!filtered.length) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = '找不到符合「' + state.query + '」的素材，試試其他關鍵字。';
+            elGrid.appendChild(empty);
+            elLoadMoreWrap.innerHTML = '';
+            return;
+          }
+
+          const frag = document.createDocumentFragment();
+          visible.forEach((asset) => {
+            const card = document.createElement('article');
+            card.className = 'card';
+
+            const preview = document.createElement('div');
+            preview.className = 'card-preview preview-surface-' + state.previewBg;
+            preview.title = '點開放大檢視程式碼';
+            preview.innerHTML = buildStandaloneSvg(asset, color, 'g');
+            preview.addEventListener('click', () => openModal(asset));
+
+            const meta = document.createElement('div');
+            meta.className = 'card-meta';
+            meta.innerHTML = '<span class="card-name">' + asset.name + '</span><span class="card-id">#' + asset.id.slice(-4) + '</span>';
+
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'btn btn-sm';
+            copyBtn.textContent = '複製 SVG';
+            copyBtn.addEventListener('click', async () => {
+              const code = buildStandaloneSvg(asset, getActiveColor(), 'exp');
+              const ok = await copyText(code);
+              if (ok) {
+                showToast('已複製 ' + asset.name);
+              } else {
+                openModal(asset);
+                elModalCode.select();
+                showToast('請長按或 Ctrl+C 手動複製');
+              }
+            });
+
+            const dlBtn = document.createElement('button');
+            dlBtn.type = 'button';
+            dlBtn.className = 'btn btn-sm';
+            dlBtn.textContent = '.svg';
+            dlBtn.title = '下載單一 .svg 檔案';
+            dlBtn.addEventListener('click', () => {
+              const code = buildStandaloneSvg(asset, getActiveColor(), 'exp');
+              downloadFile(code, asset.id + '.svg', 'image/svg+xml;charset=utf-8');
+              showToast('已下載 ' + asset.id + '.svg');
+            });
+
+            actions.appendChild(copyBtn);
+            actions.appendChild(dlBtn);
+
+            card.appendChild(preview);
+            card.appendChild(meta);
+            card.appendChild(actions);
+            frag.appendChild(card);
+          });
+          elGrid.appendChild(frag);
+
+          elLoadMoreWrap.innerHTML = '';
+          const remain = Math.max(0, filtered.length - (state.offset + visible.length));
+          if (state.offset > 0) {
+            const backBtn = document.createElement('button');
+            backBtn.type = 'button';
+            backBtn.className = 'btn';
+            backBtn.textContent = '上一組 (-' + PAGE_SIZE + ')';
+            backBtn.addEventListener('click', () => {
+              state.offset = Math.max(0, state.offset - PAGE_SIZE);
+              state.limit = PAGE_SIZE;
+              renderGrid();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            elLoadMoreWrap.appendChild(backBtn);
+          }
+          if (remain > 0) {
+            const moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'btn btn-primary';
+            moreBtn.textContent = '載入更多（+' + Math.min(PAGE_SIZE, remain) + '，剩餘 ' + remain.toLocaleString() + ' 款）';
+            moreBtn.addEventListener('click', () => {
+              state.limit += PAGE_SIZE;
+              renderGrid();
+            });
+            elLoadMoreWrap.appendChild(moreBtn);
+          }
+        }
+        // 綁定互動事件（搜尋加入輕微防抖）
+        let searchTimer = null;
+        elSearch.addEventListener('input', (e) => {
+          clearTimeout(searchTimer);
+          const val = e.target.value;
+          searchTimer = setTimeout(() => {
+            state.query = val;
+            state.offset = 0;
+            state.limit = PAGE_SIZE;
+            renderGrid();
+          }, 80);
+        });
+
+        elJumpBtn.addEventListener('click', () => {
+          const filtered = getFilteredAssets();
+          if (!filtered.length) return;
+          const raw = parseInt(elJumpInput.value, 10);
+          if (!raw || raw < 1) {
+            showToast('請輸入 1 到 ' + filtered.length + ' 之間的編號');
+            return;
+          }
+          state.offset = Math.min(filtered.length - 1, Math.max(0, raw - 1));
+          state.limit = PAGE_SIZE;
+          renderGrid();
+          showToast('已跳至 #' + (state.offset + 1));
+        });
+
+        elResetOffsetBtn.addEventListener('click', () => {
+          state.offset = 0;
+          state.limit = PAGE_SIZE;
+          elJumpInput.value = '';
+          renderGrid();
+        });
+
+        elShuffleBtn.addEventListener('click', () => {
+          if (state.shuffledOrder) {
+            state.shuffledOrder = null;
+            elShuffleBtn.classList.remove('active');
+            showToast('已恢復順序排列');
+          } else {
+            const copy = ASSETS.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = copy[i];
+              copy[i] = copy[j];
+              copy[j] = tmp;
+            }
+            state.shuffledOrder = copy;
+            elShuffleBtn.classList.add('active');
+            showToast('已隨機洗牌全部 10,000 款');
+          }
+          state.offset = 0;
+          state.limit = PAGE_SIZE;
+          renderGrid();
+        });
+        // 複製目前顯示的素材（上限 200 款防剪貼簿當機）
+        elCopyVisibleBtn.addEventListener('click', async () => {
+          const filtered = getFilteredAssets();
+          const slice = filtered.slice(state.offset, state.offset + Math.min(state.limit, 200));
+          const color = getActiveColor();
+          const combined = slice.map((a) => '<!-- ' + a.name + ' (' + a.id + ') -->\n' + buildStandaloneSvg(a, color, 'v')).join('\n\n');
+          const ok = await copyText(combined);
+          if (ok) {
+            showToast('已複製 ' + slice.length + ' 款 SVG（#' + (state.offset + 1) + ' 起）');
+          } else {
+            downloadFile(combined, 'svgs-page-' + slice.length + '.txt', 'text/plain;charset=utf-8');
+            showToast('剪貼簿受限，已改下載 .txt');
+          }
+        });
+
+        // 匯出目前篩選分類全部 SVG (.txt)
+        elCopyFilteredBtn.addEventListener('click', async () => {
+          if (state.isExporting) return;
+          const list = getFilteredAssets();
+          const color = getActiveColor();
+          setExportButtonsDisabled(true);
+          try {
+            const chunks = await buildInChunks(
+              list,
+              (a) => '<!-- ' + a.name + ' (' + a.id + ' | ' + a.cat + ') -->\n' + buildStandaloneSvg(a, color, 'b') + '\n\n',
+              (done, total) => showToast('打包中 ' + done.toLocaleString() + ' / ' + total.toLocaleString())
+            );
+            const blob = new Blob(chunks, { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'svgs-' + state.cat + '-' + list.length + '.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('已下載 ' + list.length.toLocaleString() + ' 款 .txt');
+          } finally {
+            setExportButtonsDisabled(false);
+          }
+        });
+
+        // 下載全部 10,000 款純 SVG 文字清單 (.txt)
+        elDownloadTxtBtn.addEventListener('click', async () => {
+          if (state.isExporting) return;
+          const color = getActiveColor();
+          setExportButtonsDisabled(true);
+          try {
+            const chunks = await buildInChunks(
+              ASSETS,
+              (a) => '<!-- ' + a.name + ' (' + a.id + ' | ' + a.cat + ') -->\n' + buildStandaloneSvg(a, color, 't') + '\n\n',
+              (done, total) => showToast('產生 TXT ' + done.toLocaleString() + ' / ' + total.toLocaleString())
+            );
+            const blob = new Blob(chunks, { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'svg-10000-library.txt';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('已下載 svg-10000-library.txt');
+          } finally {
+            setExportButtonsDisabled(false);
+          }
+        });
+
+        // 下載全部 10,000 款 JSON 素材包
+        elDownloadJsonBtn.addEventListener('click', async () => {
+          if (state.isExporting) return;
+          const color = getActiveColor();
+          setExportButtonsDisabled(true);
+          try {
+            const chunks = await buildInChunks(
+              ASSETS,
+              (a, idx) => (idx === 0 ? '  ' : ',\n  ') + JSON.stringify({
+                id: a.id,
+                name: a.name,
+                category: a.cat,
+                viewBox: a.vb,
+                svg: buildStandaloneSvg(a, color, 'j')
+              }),
+              (done, total) => showToast('產生 JSON ' + done.toLocaleString() + ' / ' + total.toLocaleString())
+            );
+            const blob = new Blob(['[\n', ...chunks, '\n]'], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'svg-10000-library.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('已下載 svg-10000-library.json');
+          } finally {
+            setExportButtonsDisabled(false);
+          }
+        });
+
+        // 下載全部 10,000 款合併 SVG Sprite（分批抽取 <defs> 避免記憶體爆量）
+        elDownloadSpriteBtn.addEventListener('click', async () => {
+          if (state.isExporting) return;
+          const color = getActiveColor();
+          const defsList = [];
+          setExportButtonsDisabled(true);
+          try {
+            const chunks = await buildInChunks(
+              ASSETS,
+              (a) => {
+                const rawInner = a.renderInner(color, 'sp').replace(/<defs>([\s\S]*?)<\/defs>/g, function (_, d) {
+                  defsList.push(d);
+                  return '';
+                });
+                return '  <symbol id="' + a.id + '" viewBox="' + a.vb + '">' + rawInner + '</symbol>\n';
+              },
+              (done, total) => showToast('打包 Sprite ' + done.toLocaleString() + ' / ' + total.toLocaleString())
+            );
+            const parts = ['<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n'];
+            if (defsList.length) {
+              parts.push('  <defs>\n    ', defsList.join('\n    '), '\n  </defs>\n');
+            }
+            parts.push(...chunks, '</svg>');
+            const blob = new Blob(parts, { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'svg-sprite-10000.svg';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('已下載 svg-sprite-10000.svg');
+          } finally {
+            setExportButtonsDisabled(false);
+          }
+        });
+
+        // 啟動繪製
+        renderSwatches();
+        renderCategories();
+        renderGrid();
+      } catch (err) {
+        const banner = document.getElementById('errorBanner');
+        banner.style.display = 'block';
+        banner.textContent = '初始化失敗：' + (err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>
+</body>
+</html>

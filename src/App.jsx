@@ -3838,6 +3838,17 @@ function StudioInner() {
           <div className="flex-1 min-h-0 overflow-y-auto p-3">
             {rightTab === 'elements' ? (
               <div className="space-y-2.5">
+                <a
+                  href="/svg-library.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#1E4D40]/30 bg-emerald-50/70 hover:bg-emerald-50 text-[#1E4D40] text-[11px] font-medium transition"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> 開啟 10,000 款 SVG 素材庫
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-70" />
+                </a>
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
