@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>10,000 款獨立 SVG 素材複製庫</title>
+  <title>14,000 款獨立 SVG 素材複製庫</title>
   <style>
     /* ===== 設計系統變數（支援系統深淺色與手動切換） ===== */
     :root {
@@ -407,6 +407,52 @@
       opacity: 0.72;
     }
 
+    /* 風格標籤快速篩選列 */
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tag-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag-label {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .tag-chip {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px dashed var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .tag-chip.active {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
     /* 批次匯出列 */
     .export-row {
       display: flex;
@@ -736,8 +782,8 @@
       <div class="brand">
         <div class="brand-badge">SV</div>
         <div>
-          <div class="brand-title">10,000 款獨立 SVG 素材複製庫</div>
-          <div class="brand-sub">蠟筆 1200 · 星星 1200 · 愛心 1100 · 點陣 1200 · 線條 1200 · 霧氣 1000 · 雲朵 1000 · 幾何 700 · 框線標籤 700 · 自然塗鴉 700</div>
+          <div class="brand-title">14,000 款獨立 SVG 素材複製庫</div>
+          <div class="brand-sub">單線插畫 1000 · 有機色塊 1000 · 暖調紙感 1000 · 植物塗鴉 1000 ＋ 原有 10 大系列 10,000 款</div>
         </div>
       </div>
       <div class="header-actions">
@@ -757,27 +803,7 @@
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.35-4.35" />
           </svg>
-          <input id="searchInput" class="search-input" type="text" placeholder="搜尋關鍵字或編號（例如：蠟筆、閃星、fog-p-0920、火漆、拱門）" />
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="themeToggleBtn" class="btn" type="button">深淺色</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div id="errorBanner" class="error-banner" role="alert"></div>
-
-    <!-- 搜尋、調色、分類、批次匯出面板 -->
-    <section class="toolbar-card">
-      <div class="toolbar-row">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input id="searchInput" class="search-input" type="text" placeholder="搜尋關鍵字或編號（例如：蠟筆、閃星、fog-p-012、愛心）" />
+          <input id="searchInput" class="search-input" type="text" placeholder="搜尋中英文風格或編號（例如：monoline、blob、scandi、grainy、botanical、doodle、紙張、底紋）" />
         </div>
 
         <div class="color-controls">
@@ -802,6 +828,9 @@
       <!-- 分類篩選列 -->
       <div id="catRow" class="cat-row"></div>
 
+      <!-- 風格標籤快選列 -->
+      <div id="styleTagRow" class="tag-row"></div>
+
       <!-- 批次複製與下載匯出 -->
       <div class="export-row">
         <div style="display:flex;flex-direction:column;gap:6px;">
@@ -816,7 +845,7 @@
         <div class="export-buttons">
           <button id="copyVisibleBtn" class="btn btn-primary btn-sm" type="button">複製本頁顯示</button>
           <button id="copyFilteredBtn" class="btn btn-sm" type="button">匯出目前分類 .txt</button>
-          <button id="downloadTxtBtn" class="btn btn-sm" type="button">下載全部 10,000 .txt</button>
+          <button id="downloadTxtBtn" class="btn btn-sm" type="button">下載全部 14,000 .txt</button>
           <button id="downloadJsonBtn" class="btn btn-sm" type="button">下載全部 .json</button>
           <button id="downloadSpriteBtn" class="btn btn-sm" type="button">下載 Sprite .svg</button>
         </div>
@@ -867,7 +896,7 @@
       'use strict';
 
       // ===== 基本工具函式 =====
-      const SWATCHES = ['#1E4D40', '#C85A3A', '#1D438A', '#1F2421', '#D97724', '#6B4C7A', '#FFFFFF'];
+      const SWATCHES = ['#1E4D40', '#C85A3A', '#B58E6C', '#8E7F70', '#D4B89B', '#1D438A', '#1F2421', '#FFFFFF'];
       const PAGE_SIZE = 60;
 
       /** 確定性偽亂數產生器（Mulberry32），確保每次渲染形狀 100% 一致 */
@@ -1034,7 +1063,558 @@
         return d;
       }
 
-      // ===== 10,000 款純 SVG 生成核心（10 大分類） =====
+      /** 平滑閉合有機曲線路徑（中點二次貝茲，確保邊緣圓潤無尖角） */
+      function smoothClosedPath(pts) {
+        const len = pts.length;
+        if (len < 3) return '';
+        let d = 'M' + f1((pts[len - 1][0] + pts[0][0]) / 2) + ' ' + f1((pts[len - 1][1] + pts[0][1]) / 2);
+        for (let i = 0; i < len; i++) {
+          const cur = pts[i];
+          const next = pts[(i + 1) % len];
+          d += ' Q' + f1(cur[0]) + ' ' + f1(cur[1]) + ' ' + f1((cur[0] + next[0]) / 2) + ' ' + f1((cur[1] + next[1]) / 2);
+        }
+        return d + ' Z';
+      }
+
+      /** 平滑開放曲線路徑（適合單線插畫、波紋與植物枝條） */
+      function smoothOpenPath(pts) {
+        const len = pts.length;
+        if (len < 2) return '';
+        if (len === 2) return 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]) + ' L' + f1(pts[1][0]) + ' ' + f1(pts[1][1]);
+        let d = 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]);
+        for (let i = 1; i < len - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+          const my = (pts[i][1] + pts[i + 1][1]) / 2;
+          d += ' Q' + f1(pts[i][0]) + ' ' + f1(pts[i][1]) + ' ' + f1(mx) + ' ' + f1(my);
+        }
+        d += ' L' + f1(pts[len - 1][0]) + ' ' + f1(pts[len - 1][1]);
+        return d;
+      }
+
+      /** 諧波有機色塊頂點計算 */
+      function organicBlobPts(cx, cy, rx, ry, lobes, amp, phase, rng) {
+        const count = Math.max(8, lobes * 2 + 2);
+        const pts = [];
+        const p2 = phase * 1.7 + 0.8;
+        for (let k = 0; k < count; k++) {
+          const a = (k / count) * Math.PI * 2;
+          const wave = 1 + Math.sin(a * lobes + phase) * amp + Math.cos(a * Math.max(2, lobes - 1) + p2) * (amp * 0.48) + (rng() - 0.5) * (amp * 0.25);
+          pts.push([cx + Math.cos(a) * rx * wave, cy + Math.sin(a) * ry * wave]);
+        }
+        return pts;
+      }
+
+      /** 新增 4 大極簡美學分類（共 4,000 款：單線插畫、有機色塊、暖調紙感、植物塗鴉） */
+      function buildCuratedMinimalAssets() {
+        const monoNames = ['一筆抽象曲線', '一筆極簡器物', '細線幾何分隔', '極簡導覽圖示', '簡約生活物件', '單線弧線軌道', '一筆植物輪廓', '細線建築視窗', '單線柔和波紋', '一筆山脈朝陽'];
+        const blobNames = ['柔和有機色塊', '雙層透疊色塊', '色塊搭細線框', '無邊界自由塊', '極簡抽象幾何', '微粒 terrazzo 底紋', '細格幾何底紋', '拱鱗北歐底紋', '柔和拱門襯底', '平衡卵石堆疊'];
+        const warmNames = ['微顆粒漸層暈', '柔和雙極漸層', '微紙張纖維感', '北歐極簡構圖', '中性編輯紙底', '暖調地平光暈', '純向量點噪面', '顆粒有機雲斑', '層疊和紙撕條', '斜射窗光柔影'];
+        const botNames = ['極簡葉枝剪影', '色影雙層葉片', '單葉與小花特寫', '極簡花瓶插枝', '塗鴉流動箭頭', '塗鴉星號閃光', '塗鴉底線圈選', '手繪日常小物件', '手繪迷你自然', '植物邊角枝飾'];
+
+        const monoObjects = [
+          'M42 104 H78 C84 82 70 68 68 48 C68 38 74 30 74 22 H46 C46 30 52 38 52 48 C50 68 36 82 42 104 Z',
+          'M34 46 H80 V78 A22 22 0 0 1 36 78 V46 M80 54 H90 A10 10 0 0 1 90 74 H80 M28 96 H86 M48 34 C46 28 52 24 50 18 M64 34 C62 28 68 24 66 18',
+          'M36 22 H84 C84 52 72 64 60 66 C48 64 36 52 36 22 Z M60 66 V98 M42 98 H78',
+          'M48 102 H72 V54 H48 Z M54 54 V40 H66 V54 M60 40 C56 30 66 24 60 16 C54 24 64 30 60 40',
+          'M44 102 C36 78 40 54 52 44 V26 H68 V44 C80 54 84 78 76 102 Z M40 66 H80',
+          'M32 102 V60 A28 28 0 0 1 88 60 V102 M20 102 H100 M44 102 V64 A16 16 0 0 1 76 64 V102',
+          'M60 18 C38 18 32 42 46 56 L48 76 H72 L74 56 C88 42 82 18 60 18 Z M49 84 H71 M52 92 H68 M56 100 H64',
+          'M22 86 L60 76 L98 86 V34 L60 24 L22 34 Z M60 24 V76 M32 46 L50 42 M32 58 L50 54 M70 42 L88 46 M70 54 L88 58'
+        ];
+
+        const monoIcons = [
+          'M22 60 H98 M76 38 L98 60 L76 82',
+          'M60 20 V98 M60 20 L86 46 M60 20 L34 46',
+          'M22 36 H98 V84 H22 Z M22 36 L60 64 L98 36',
+          'M34 22 H86 V98 L60 78 L34 98 Z',
+          'M60 20 A26 26 0 0 1 86 46 C86 68 60 98 60 98 C60 98 34 68 34 46 A26 26 0 0 1 60 20 Z M60 36 A10 10 0 1 0 60 56 A10 10 0 1 0 60 36 Z',
+          'M52 24 A28 28 0 1 0 52 80 A28 28 0 1 0 52 24 Z M72 72 L96 96',
+          'M60 22 A38 38 0 1 0 60 98 A38 38 0 1 0 60 22 Z M60 38 V60 L76 70',
+          'M22 58 L98 22 L72 98 L58 66 L22 58 Z M58 66 L98 22',
+          'M46 66 L36 76 A14 14 0 0 0 56 96 L70 82 M74 54 L84 44 A14 14 0 0 0 64 24 L50 38 M50 70 L70 50',
+          'M26 32 H94 V94 H26 Z M26 48 H94 M42 22 V38 M78 22 V38'
+        ];
+
+        const monoLifeIcons = [
+          'M24 30 H96 V86 H24 Z M42 30 L48 20 H72 L78 30 M60 44 A14 14 0 1 0 60 72 A14 14 0 1 0 60 44 Z',
+          'M60 20 C44 42 40 60 46 82 H74 C80 60 76 42 60 20 Z M60 20 V56 M55 56 A5 5 0 1 0 65 56 A5 5 0 1 0 55 56 Z M46 88 H74',
+          'M60 22 A38 38 0 1 0 60 98 A38 38 0 1 0 60 22 Z M60 48 A12 12 0 1 0 60 72 A12 12 0 1 0 60 48 Z M40 40 A28 28 0 0 1 54 32',
+          'M34 50 H86 L78 24 H42 Z M60 50 V94 M44 94 H76 M74 50 V62',
+          'M36 22 H84 M36 98 H84 M40 22 C40 48 60 54 60 60 C60 66 40 72 40 98 M80 22 C80 48 60 54 60 60 C60 66 80 72 80 98',
+          'M60 22 A38 38 0 1 0 60 98 A38 38 0 1 0 60 22 Z M22 60 H98 M60 22 C44 40 44 80 60 98 M60 22 C76 40 76 80 60 98',
+          'M22 62 A38 38 0 0 1 98 62 Z M60 24 V90 A8 8 0 0 1 44 90',
+          'M42 22 A18 18 0 1 0 42 58 A18 18 0 1 0 42 58 M42 58 V98 M42 78 H58 M42 90 H54',
+          'M20 70 A16 16 0 1 0 52 70 A16 16 0 1 0 20 70 M68 70 A16 16 0 1 0 100 70 A16 16 0 1 0 68 70 M52 68 H68 M22 62 L30 34 M98 62 L90 34'
+        ];
+
+        const monoBotanicals = [
+          'M60 104 C58 76 58 46 60 18 M60 70 C36 66 28 46 38 30 C48 22 60 36 60 50 M60 70 C84 66 92 46 82 30 C72 22 60 36 60 50',
+          'M60 102 C54 78 30 62 34 38 C38 22 54 24 60 34 C66 24 82 22 86 38 C90 62 66 78 60 102 Z M60 34 V98',
+          'M60 102 V60 M60 60 C34 52 24 34 34 20 C48 22 60 36 60 44 C60 36 72 22 86 20 C96 34 86 52 60 60 Z',
+          'M26 98 C44 68 62 42 92 22 M44 72 C34 58 34 44 46 38 M60 54 C54 38 56 26 68 24 M54 64 C70 64 82 60 88 50 M72 42 C86 42 94 38 98 30',
+          'M60 104 V62 M60 62 C38 66 24 54 26 38 C34 44 44 40 46 30 C54 42 66 42 74 30 C76 40 86 44 94 38 C96 54 82 66 60 62',
+          'M60 104 C56 76 64 52 60 18 M60 82 C38 78 28 66 30 56 C44 58 54 68 60 82 M60 66 C82 62 92 50 90 40 C76 42 66 52 60 66 M60 48 C42 44 34 32 36 24 C48 26 56 36 60 48'
+        ];
+
+        // 1. 單線插畫 1,000 款（Line Art & Monoline）
+        const monolines = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 1100000 + i * 149;
+          const vb = (mode === 2 || mode === 8) ? '0 0 220 70' : (mode === 9 ? '0 0 200 100' : '0 0 120 120');
+          const tagsMap = [
+            'monoline one line minimal line art abstract loop 單線 一筆畫 極簡線條',
+            'monoline one line drawing simple drawn objects simplifiedillo vase cup carafe candle 單線 一筆畫 器物 花瓶 咖啡',
+            'thin line geometric lines monoline divider hairline 細線 分隔線 幾何線框',
+            'minimalist icon simple icons monoline thin line arrow mail pin bookmark clock 極簡圖示 圖示 單線',
+            'minimalist icon simple icons simple drawn objects camera pen vinyl lamp book 極簡圖示 生活物件 手繪',
+            'monoline thin line geometric lines arc orbit 單線 弧線 幾何線框',
+            'one line drawing minimalist botanical line foliage monoline 一筆畫 植物 葉片 單線',
+            'thin line geometric lines monoline frame arch 細線 幾何線框 框線 拱門',
+            'monoline thin line wave contour minimal line art 單線 波浪 細線',
+            'one line drawing minimal line art landscape mountain sun 一筆畫 山脈 太陽 極簡'
+          ];
+          return {
+            id: 'mono-p-' + pad4(i + 1),
+            name: monoNames[mode] + ' ' + pad4(i + 1),
+            cat: '單線插畫',
+            vb: vb,
+            tags: tagsMap[mode],
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              const sw = f1(1.3 + rng() * 0.9);
+              if (mode === 0) {
+                const lobes = 2 + (i % 4);
+                const pts = [];
+                const rot = rng() * Math.PI * 2;
+                const steps = 10 + (i % 6);
+                for (let k = 0; k < steps; k++) {
+                  const t = k / (steps - 1);
+                  const a = rot + t * Math.PI * (1.7 + rng() * 1.4);
+                  const r = 14 + Math.sin(t * Math.PI * lobes + rng()) * 16 + t * 24;
+                  pts.push([60 + Math.cos(a) * r, 60 + Math.sin(a) * r]);
+                }
+                const extra = i % 3 === 0 ? '<circle cx="' + f1(pts[0][0]) + '" cy="' + f1(pts[0][1]) + '" r="2.6" fill="' + c + '"/>' : '';
+                return '<path d="' + smoothOpenPath(pts) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>' + extra;
+              }
+              if (mode === 1) {
+                const d = monoObjects[i % monoObjects.length];
+                const rot = (rng() - 0.5) * 14;
+                const frame = i % 4 === 0 ? '<circle cx="60" cy="60" r="49" fill="none" stroke="' + c + '" stroke-width="1" stroke-dasharray="3 4"/>' : (i % 4 === 1 ? '<rect x="14" y="12" width="92" height="96" rx="46" fill="none" stroke="' + c + '" stroke-width="1.1"/>' : '');
+                return frame + '<g transform="rotate(' + f1(rot) + ' 60 60)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>';
+              }
+              if (mode === 2) {
+                const v = i % 5;
+                const y = 35;
+                const pad = 12 + rng() * 16;
+                if (v === 0) return '<line x1="' + f1(pad) + '" y1="' + y + '" x2="96" y2="' + y + '" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/><polygon points="110,28 117,35 110,42 103,35" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><line x1="124" y1="' + y + '" x2="' + f1(220 - pad) + '" y2="' + y + '" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                if (v === 1) return '<line x1="' + f1(pad) + '" y1="' + y + '" x2="98" y2="' + y + '" stroke="' + c + '" stroke-width="' + sw + '"/><circle cx="110" cy="' + y + '" r="' + f1(3 + rng() * 4) + '" fill="' + (i % 2 === 0 ? 'none' : c) + '" stroke="' + c + '" stroke-width="' + sw + '"/><line x1="122" y1="' + y + '" x2="' + f1(220 - pad) + '" y2="' + y + '" stroke="' + c + '" stroke-width="' + sw + '"/>';
+                if (v === 2) return '<line x1="' + f1(pad) + '" y1="' + y + '" x2="' + f1(220 - pad) + '" y2="' + y + '" stroke="' + c + '" stroke-width="' + sw + '"/><path d="M100 35 L108 26 M108 35 L116 26 M104 44 L112 35 M112 44 L120 35" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                if (v === 3) return '<line x1="' + f1(pad) + '" y1="' + (y - 3) + '" x2="' + f1(220 - pad) + '" y2="' + (y - 3) + '" stroke="' + c + '" stroke-width="' + sw + '" stroke-dasharray="' + (i % 2 === 0 ? 'none' : '4 5') + '"/><line x1="' + f1(pad + 18) + '" y1="' + (y + 4) + '" x2="' + f1(220 - pad - 18) + '" y2="' + (y + 4) + '" stroke="' + c + '" stroke-width="1"/>';
+                return '<path d="M' + f1(pad) + ' ' + y + ' H94 Q110 ' + f1(y - 16 + (rng() > 0.5 ? 0 : 32)) + ' 126 ' + y + ' H' + f1(220 - pad) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+              }
+              if (mode === 3) {
+                const d = monoIcons[i % monoIcons.length];
+                const wrap = i % 3;
+                const sc = wrap === 0 ? 0.85 : 0.62;
+                const bg = wrap === 1
+                  ? '<circle cx="60" cy="60" r="46" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'
+                  : (wrap === 2 ? '<rect x="16" y="16" width="88" height="88" rx="' + (12 + (i % 3) * 14) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>' : '');
+                return bg + '<g transform="translate(60 60) scale(' + f2(sc) + ') translate(-60 -60)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + f1(1.9 / sc) + '" stroke-linecap="round" stroke-linejoin="round"/></g>';
+              }
+              if (mode === 4) {
+                const d = monoLifeIcons[i % monoLifeIcons.length];
+                const rot = (rng() - 0.5) * 12;
+                const pill = i % 4 === 0 ? '<circle cx="60" cy="60" r="48" fill="none" stroke="' + c + '" stroke-width="1.1" stroke-dasharray="2 4"/>' : '';
+                return pill + '<g transform="rotate(' + f1(rot) + ' 60 60)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>';
+              }
+              if (mode === 5) {
+                let out = '';
+                const arcs = 2 + (i % 4);
+                const rot = rng() * 180;
+                for (let k = 0; k < arcs; k++) {
+                  const rx = 20 + k * (28 / arcs) + rng() * 10;
+                  const ry = 10 + rng() * 34;
+                  out += '<ellipse cx="60" cy="60" rx="' + f1(rx) + '" ry="' + f1(ry) + '" transform="rotate(' + f1(rot + k * (180 / arcs)) + ' 60 60)" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
+                }
+                if (i % 2 === 0) out += '<circle cx="' + f1(26 + rng() * 68) + '" cy="' + f1(26 + rng() * 68) + '" r="3" fill="' + c + '"/>';
+                return out;
+              }
+              if (mode === 6) {
+                const d = monoBotanicals[i % monoBotanicals.length];
+                const flip = i % 2 === 0 ? 1 : -1;
+                const rot = (rng() - 0.5) * 28;
+                return '<g transform="translate(60 60) rotate(' + f1(rot) + ') scale(' + flip + ' 1) translate(-60 -60)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>';
+              }
+              if (mode === 7) {
+                const v = i % 4;
+                if (v === 0) return '<rect x="16" y="16" width="88" height="88" rx="' + (i % 5 * 8) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><line x1="16" y1="36" x2="104" y2="36" stroke="' + c + '" stroke-width="1"/><line x1="36" y1="16" x2="36" y2="104" stroke="' + c + '" stroke-width="1" stroke-dasharray="3 3"/>';
+                if (v === 1) return '<path d="M22 104 V50 A38 38 0 0 1 98 50 V104 Z" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><line x1="60" y1="12" x2="60" y2="104" stroke="' + c + '" stroke-width="1"/><line x1="22" y1="68" x2="98" y2="68" stroke="' + c + '" stroke-width="1"/>';
+                if (v === 2) return '<rect x="16" y="20" width="76" height="76" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><rect x="28" y="28" width="76" height="76" fill="none" stroke="' + c + '" stroke-width="1" opacity="0.7"/>';
+                return '<polygon points="60,12 106,60 60,108 14,60" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><rect x="36" y="36" width="48" height="48" fill="none" stroke="' + c + '" stroke-width="1"/>';
+              }
+              if (mode === 8) {
+                let out = '';
+                const layers = 2 + (i % 4);
+                const freq = 0.03 + rng() * 0.04;
+                const amp = 4 + rng() * 10;
+                for (let l = 0; l < layers; l++) {
+                  const pts = [];
+                  const yb = 18 + l * (34 / Math.max(1, layers - 1));
+                  for (let x = 10; x <= 210; x += 20) pts.push([x, yb + Math.sin(x * freq + l * 0.9) * amp]);
+                  out += '<path d="' + smoothOpenPath(pts) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                }
+                return out;
+              }
+              const p1x = 48 + rng() * 24, p1y = 32 + rng() * 24;
+              const p2x = 122 + rng() * 28, p2y = 26 + rng() * 26;
+              const sunX = 148 + (rng() - 0.5) * 44, sunY = 26 + rng() * 16;
+              return '<path d="M12 78 L' + f1(p1x) + ' ' + f1(p1y) + ' L88 70 L' + f1(p2x) + ' ' + f1(p2y) + ' L188 78" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>'
+                + '<circle cx="' + f1(sunX) + '" cy="' + f1(sunY) + '" r="' + f1(9 + rng() * 6) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'
+                + '<line x1="20" y1="86" x2="180" y2="86" stroke="' + c + '" stroke-width="1" stroke-dasharray="' + (i % 2 === 0 ? '4 4' : 'none') + '"/>';
+            }
+          };
+        });
+
+        // 2. 有機色塊與極簡底紋 1,000 款（Minimal Shapes, Blobs & Patterns）
+        const minimalBlobs = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 1200000 + i * 151;
+          const vb = (mode === 3 || mode === 5 || mode === 6 || mode === 7) ? '0 0 180 120' : (mode === 8 ? '0 0 200 110' : '0 0 140 120');
+          const tagsMap = [
+            'organic blob delicate organic shapeless freeform minimal abstract 有機色塊 襯底 抽象幾何',
+            'organic blob delicate organic minimal shapes layered translucent 有機色塊 透疊 襯底',
+            'organic blob minimal abstract monoline contour shape 有機色塊 線框 抽象幾何',
+            'shapeless freeform organic blob delicate organic fluid 無邊界 自由形 流動色塊',
+            'minimalist shapes minimal abstract geometric bauhaus scandi 極簡幾何 抽象幾何',
+            'canvaminimalistpatterns minimalist patterns pattern terrazzo dots 極簡底紋 底紋 微粒',
+            'canvaminimalistpatterns minimalist patterns pattern grid stripe hatch 極簡底紋 格紋 斜紋',
+            'canvaminimalistpatterns minimalist patterns pattern arch scale scandi 極簡底紋 拱門底紋 北歐',
+            'minimalist shapes arch pill freeform backdrop 拱門 襯底 文字襯底 膠囊',
+            'organic blob delicate organic pebble stack stone 鵝卵石 卵石 有機色塊'
+          ];
+          return {
+            id: 'blob-p-' + pad4(i + 1),
+            name: blobNames[mode] + ' ' + pad4(i + 1),
+            cat: '有機色塊',
+            vb: vb,
+            tags: tagsMap[mode],
+            renderInner: function (c, prefix) {
+              const rng = createRng(seed);
+              if (mode === 0) {
+                const pts = organicBlobPts(70, 60, 42 + rng() * 14, 34 + rng() * 12, 3 + (i % 4), 0.14 + rng() * 0.18, rng() * 6, rng);
+                return '<path d="' + smoothClosedPath(pts) + '" fill="' + c + '" opacity="' + f2(0.28 + rng() * 0.62) + '"/>';
+              }
+              if (mode === 1) {
+                const p1 = organicBlobPts(62, 56, 38 + rng() * 10, 32 + rng() * 10, 3 + (i % 3), 0.16 + rng() * 0.12, rng() * 6, rng);
+                const p2 = organicBlobPts(82, 66, 30 + rng() * 10, 26 + rng() * 10, 3 + ((i + 1) % 3), 0.16 + rng() * 0.12, rng() * 6, rng);
+                return '<path d="' + smoothClosedPath(p1) + '" fill="' + c + '" opacity="0.28"/><path d="' + smoothClosedPath(p2) + '" fill="' + c + '" opacity="0.58"/>';
+              }
+              if (mode === 2) {
+                const ph = rng() * 6;
+                const lobes = 3 + (i % 4);
+                const amp = 0.15 + rng() * 0.14;
+                const pts = organicBlobPts(66, 62, 40, 34, lobes, amp, ph, rng);
+                const d = smoothClosedPath(pts);
+                const ox = f1((rng() - 0.5) * 14 + 5), oy = f1((rng() - 0.5) * 14 - 4);
+                return '<path d="' + d + '" fill="' + c + '" opacity="0.26"/><path d="' + d + '" transform="translate(' + ox + ' ' + oy + ')" fill="none" stroke="' + c + '" stroke-width="1.6"/>';
+              }
+              if (mode === 3) {
+                const yMid = 60 + (rng() - 0.5) * 18;
+                const d = 'M8 ' + f1(yMid) + ' C50 ' + f1(10 + rng() * 30) + ' 110 ' + f1(110 - rng() * 30) + ' 172 ' + f1(yMid - 14 + rng() * 28)
+                  + ' C182 ' + f1(yMid + 36) + ' 124 ' + f1(112 - rng() * 20) + ' 76 ' + f1(88 + rng() * 20)
+                  + ' C30 ' + f1(72 + rng() * 24) + ' 2 ' + f1(yMid + 20) + ' 8 ' + f1(yMid) + ' Z';
+                return '<path d="' + d + '" fill="' + c + '" opacity="' + f2(0.24 + rng() * 0.42) + '"/>';
+              }
+              if (mode === 4) {
+                const v = i % 3;
+                if (v === 0) {
+                  return '<path d="M22 92 A38 38 0 0 1 98 92 Z" fill="' + c + '" opacity="0.32"/><circle cx="' + f1(88 + rng() * 18) + '" cy="' + f1(36 + rng() * 14) + '" r="' + f1(12 + rng() * 8) + '" fill="' + c + '" opacity="0.72"/><rect x="20" y="' + f1(22 + rng() * 18) + '" width="36" height="14" rx="7" fill="none" stroke="' + c + '" stroke-width="1.6"/>';
+                }
+                if (v === 1) {
+                  return '<rect x="18" y="22" width="54" height="76" rx="27" fill="' + c + '" opacity="0.28"/><circle cx="94" cy="48" r="24" fill="none" stroke="' + c + '" stroke-width="1.6"/><circle cx="96" cy="86" r="10" fill="' + c + '" opacity="0.8"/>';
+                }
+                return '<polygon points="24,96 70,18 116,96" fill="' + c + '" opacity="0.24"/><circle cx="70" cy="64" r="18" fill="' + c + '" opacity="0.65"/><line x1="18" y1="96" x2="122" y2="96" stroke="' + c + '" stroke-width="1.6"/>';
+              }
+              if (mode === 5) {
+                const cpId = 'mc-' + (prefix || 's') + '-t' + pad4(i + 1) + '-' + safeIdStr(c);
+                let out = '<defs><clipPath id="' + cpId + '"><rect x="12" y="10" width="156" height="100" rx="' + (12 + (i % 4) * 14) + '"/></clipPath></defs><g clip-path="url(#' + cpId + ')">';
+                const n = 14 + (i % 14);
+                for (let k = 0; k < n; k++) {
+                  const x = 16 + rng() * 148, y = 14 + rng() * 92;
+                  const s = 4 + rng() * 7;
+                  if (k % 3 === 0) out += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(s * 0.65) + '" fill="' + c + '" opacity="' + f2(0.35 + rng() * 0.5) + '"/>';
+                  else out += '<polygon points="' + f1(x) + ',' + f1(y - s) + ' ' + f1(x + s) + ',' + f1(y + rng() * 4) + ' ' + f1(x - s * 0.6) + ',' + f1(y + s) + '" fill="' + c + '" opacity="' + f2(0.28 + rng() * 0.5) + '"/>';
+                }
+                return out + '</g>';
+              }
+              if (mode === 6) {
+                const patId = 'mp-' + (prefix || 's') + '-g' + pad4(i + 1) + '-' + safeIdStr(c);
+                const sp = 12 + (i % 4) * 4;
+                const pv = i % 3;
+                const patBody = pv === 0
+                  ? '<path d="M ' + sp + ' 0 L 0 0 0 ' + sp + '" fill="none" stroke="' + c + '" stroke-width="1" opacity="0.6"/>'
+                  : (pv === 1 ? '<path d="M0 ' + sp + ' L' + sp + ' 0" stroke="' + c + '" stroke-width="1.2" opacity="0.65"/>' : '<circle cx="' + (sp / 2) + '" cy="' + (sp / 2) + '" r="1.8" fill="' + c + '" opacity="0.7"/>');
+                const mask = i % 2 === 0
+                  ? '<rect x="14" y="12" width="152" height="96" rx="' + (8 + (i % 4) * 14) + '" fill="url(#' + patId + ')"/>'
+                  : '<circle cx="90" cy="60" r="50" fill="url(#' + patId + ')"/>';
+                return '<defs><pattern id="' + patId + '" width="' + sp + '" height="' + sp + '" patternUnits="userSpaceOnUse">' + patBody + '</pattern></defs>' + mask;
+              }
+              if (mode === 7) {
+                const patId = 'mp-' + (prefix || 's') + '-a' + pad4(i + 1) + '-' + safeIdStr(c);
+                const sz = 24 + (i % 3) * 6;
+                const h = sz / 2;
+                return '<defs><pattern id="' + patId + '" width="' + sz + '" height="' + h + '" patternUnits="userSpaceOnUse"><path d="M0 ' + h + ' A' + h + ' ' + h + ' 0 0 1 ' + sz + ' ' + h + '" fill="none" stroke="' + c + '" stroke-width="1.3" opacity="0.72"/><path d="M' + (-h) + ' ' + h + ' A' + h + ' ' + h + ' 0 0 1 ' + h + ' ' + h + '" fill="none" stroke="' + c + '" stroke-width="1.3" opacity="0.5"/></pattern></defs>'
+                  + '<rect x="14" y="10" width="152" height="100" rx="' + (10 + (i % 3) * 20) + '" fill="url(#' + patId + ')"/>';
+              }
+              if (mode === 8) {
+                const v = i % 3;
+                if (v === 0) return '<path d="M22 100 V48 A36 36 0 0 1 94 48 V100 Z" fill="' + c + '" opacity="0.24"/><path d="M84 100 V56 A42 42 0 0 1 168 56 V100 Z" fill="' + c + '" opacity="0.16"/>';
+                if (v === 1) return '<rect x="14" y="20" width="172" height="70" rx="35" fill="' + c + '" opacity="0.22"/><rect x="22" y="28" width="156" height="54" rx="27" fill="none" stroke="' + c + '" stroke-width="1.2" opacity="0.7"/>';
+                return '<path d="M14 26 Q64 14 114 24 T186 22 L182 88 Q130 98 84 86 T18 90 Z" fill="' + c + '" opacity="0.22"/>';
+              }
+              const cnt = 2 + (i % 3);
+              let out = '';
+              for (let k = 0; k < cnt; k++) {
+                const w = 36 - k * 7 + rng() * 6;
+                const h = 15 + rng() * 4;
+                const y = 92 - k * 24;
+                const pts = organicBlobPts(70 + (rng() - 0.5) * 14, y, w, h, 2 + (k % 2), 0.14, rng() * 6, rng);
+                out += '<path d="' + smoothClosedPath(pts) + '" fill="' + c + '" opacity="' + f2(0.28 + k * 0.24) + '"/>';
+              }
+              return out;
+            }
+          };
+        });
+
+        // 3. 暖調紙感與微顆粒漸層 1,000 款（Warm Minimalism, Scandi, Paper Texture & Grainy Gradient）
+        const warmPaper = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 1300000 + i * 157;
+          const vb = (mode === 1 || mode === 2 || mode === 4 || mode === 5 || mode === 6 || mode === 8 || mode === 9) ? '0 0 220 124' : '0 0 160 160';
+          const tagsMap = [
+            'grainy gradient subtle gradient warm minimalism aura orb 顆粒漸層 柔和漸層 暖調',
+            'subtle gradient neutral background warm minimalism card 柔和漸層 中性背景 暖調極簡',
+            'paper texture neutral background warm minimalism linen fiber 紙張紋理 暖調 中性背景',
+            'scandi warm minimalism minimal abstract balance 北歐風 北歐極簡 暖調極簡',
+            'neutral background paper texture warm minimalism editorial 中性背景 紙張紋理 雜誌',
+            'warm minimalism subtle gradient horizon scandi sun 地平線 柔和漸層 暖調',
+            'grainy gradient subtle gradient stipple dots paper texture 點噪 顆粒漸層 向量',
+            'grainy gradient organic blob warm minimalism textured 顆粒 有機色塊 暖調',
+            'paper texture neutral background warm minimalism layered strips 和紙 紙張紋理 撕紙',
+            'subtle gradient warm minimalism window light shadow scandi 窗光 柔和漸層 北歐風'
+          ];
+          return {
+            id: 'warm-p-' + pad4(i + 1),
+            name: warmNames[mode] + ' ' + pad4(i + 1),
+            cat: '暖調紙感',
+            vb: vb,
+            tags: tagsMap[mode],
+            renderInner: function (c, prefix) {
+              const rng = createRng(seed);
+              const uidKey = (prefix || 's') + '-' + pad4(i + 1) + '-' + safeIdStr(c);
+              const bf = f2(0.55 + rng() * 0.55);
+              const noiseFilter = '<filter id="wf-' + uidKey + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + bf + '" numOctaves="2" seed="' + (i % 97) + '" result="n"/><feColorMatrix type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.06  0.42 0.42 0.42 0 -0.36" in="n"/></filter>';
+
+              if (mode === 0) {
+                const cx = 80 + (rng() - 0.5) * 18, cy = 80 + (rng() - 0.5) * 18;
+                return '<defs><radialGradient id="wg-' + uidKey + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.72"/><stop offset="55%" stop-color="' + c + '" stop-opacity="0.28"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></radialGradient>'
+                  + '<clipPath id="wc-' + uidKey + '"><circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="68"/></clipPath>' + noiseFilter + '</defs>'
+                  + '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="68" fill="url(#wg-' + uidKey + ')"/>'
+                  + '<rect x="0" y="0" width="160" height="160" filter="url(#wf-' + uidKey + ')" clip-path="url(#wc-' + uidKey + ')" opacity="0.65"/>';
+              }
+              if (mode === 1) {
+                const x2 = i % 2 === 0 ? 220 : 0, y2 = i % 3 === 0 ? 124 : 20;
+                return '<defs><linearGradient id="wg-' + uidKey + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + x2 + '" y2="' + y2 + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.42"/><stop offset="52%" stop-color="' + c + '" stop-opacity="0.16"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0.03"/></linearGradient></defs>'
+                  + '<rect x="10" y="8" width="200" height="108" rx="' + (10 + (i % 4) * 6) + '" fill="url(#wg-' + uidKey + ')" stroke="' + c + '" stroke-opacity="0.2" stroke-width="1"/>';
+              }
+              if (mode === 2) {
+                let fibers = '';
+                for (let k = 0; k < 12; k++) {
+                  const fx = 16 + rng() * 188, fy = 14 + rng() * 96;
+                  const ang = rng() * Math.PI;
+                  fibers += '<line x1="' + f1(fx) + '" y1="' + f1(fy) + '" x2="' + f1(fx + Math.cos(ang) * (8 + rng() * 14)) + '" y2="' + f1(fy + Math.sin(ang) * (8 + rng() * 14)) + '" stroke="' + c + '" stroke-opacity="' + f2(0.16 + rng() * 0.22) + '" stroke-width="0.9" stroke-linecap="round"/>';
+                }
+                return '<defs><clipPath id="wc-' + uidKey + '"><rect x="10" y="8" width="200" height="108" rx="8"/></clipPath>' + noiseFilter + '</defs>'
+                  + '<rect x="10" y="8" width="200" height="108" rx="8" fill="' + c + '" fill-opacity="0.10"/>'
+                  + '<rect x="10" y="8" width="200" height="108" filter="url(#wf-' + uidKey + ')" clip-path="url(#wc-' + uidKey + ')" opacity="0.55"/>' + fibers;
+              }
+              if (mode === 3) {
+                const sunX = 104 - (i % 3) * 24;
+                return '<path d="M26 128 V76 A38 38 0 0 1 102 76 V128 Z" fill="' + c + '" opacity="0.22"/>'
+                  + '<circle cx="' + f1(sunX) + '" cy="46" r="' + f1(14 + rng() * 10) + '" fill="' + c + '" opacity="0.55"/>'
+                  + '<line x1="16" y1="128" x2="144" y2="128" stroke="' + c + '" stroke-width="1.3"/>'
+                  + '<line x1="' + f1(sunX) + '" y1="68" x2="' + f1(sunX) + '" y2="128" stroke="' + c + '" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>';
+              }
+              if (mode === 4) {
+                return '<defs><radialGradient id="wg-' + uidKey + '" cx="30%" cy="30%" r="85%"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.06"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0.28"/></radialGradient></defs>'
+                  + '<rect x="10" y="8" width="200" height="108" rx="6" fill="url(#wg-' + uidKey + ')"/>'
+                  + '<rect x="18" y="16" width="184" height="92" rx="4" fill="none" stroke="' + c + '" stroke-opacity="0.35" stroke-width="1"/>'
+                  + '<line x1="18" y1="30" x2="48" y2="30" stroke="' + c + '" stroke-opacity="0.5" stroke-width="1.2"/>';
+              }
+              if (mode === 5) {
+                const hy = 72 + (rng() - 0.5) * 16;
+                return '<defs><linearGradient id="wg-' + uidKey + '" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="116"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.04"/><stop offset="62%" stop-color="' + c + '" stop-opacity="0.32"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0.14"/></linearGradient></defs>'
+                  + '<rect x="10" y="8" width="200" height="108" rx="10" fill="url(#wg-' + uidKey + ')"/>'
+                  + '<path d="M' + f1(80 + (rng() - 0.5) * 40) + ' ' + f1(hy) + ' A26 26 0 0 1 ' + f1(132 + (rng() - 0.5) * 40) + ' ' + f1(hy) + ' Z" fill="' + c + '" opacity="0.45"/>'
+                  + '<line x1="18" y1="' + f1(hy) + '" x2="202" y2="' + f1(hy) + '" stroke="' + c + '" stroke-width="1.2" opacity="0.7"/>';
+              }
+              if (mode === 6) {
+                let dots = '';
+                const cnt = 64 + (i % 48);
+                for (let k = 0; k < cnt; k++) {
+                  const t = Math.pow(rng(), 1.35);
+                  const x = 14 + (i % 2 === 0 ? t : 1 - t) * 192;
+                  const y = 12 + rng() * 100;
+                  dots += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(0.7 + rng() * 1.9) + '" fill="' + c + '" opacity="' + f2(0.22 + (1 - t) * 0.55) + '"/>';
+                }
+                return dots;
+              }
+              if (mode === 7) {
+                const pts = organicBlobPts(80, 80, 48, 44, 3 + (i % 3), 0.16, rng() * 6, rng);
+                const d = smoothClosedPath(pts);
+                return '<defs><radialGradient id="wg-' + uidKey + '"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.65"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0.16"/></radialGradient>'
+                  + '<clipPath id="wc-' + uidKey + '"><path d="' + d + '"/></clipPath>' + noiseFilter + '</defs>'
+                  + '<path d="' + d + '" fill="url(#wg-' + uidKey + ')"/>'
+                  + '<rect x="0" y="0" width="160" height="160" filter="url(#wf-' + uidKey + ')" clip-path="url(#wc-' + uidKey + ')" opacity="0.58"/>';
+              }
+              if (mode === 8) {
+                let out = '';
+                const strips = 2 + (i % 2);
+                for (let s = 0; s < strips; s++) {
+                  const y0 = 26 + s * 30;
+                  let top = 'M12 ' + f1(y0);
+                  for (let x = 32; x <= 208; x += 24) top += ' L' + x + ' ' + f1(y0 + (rng() - 0.5) * 9);
+                  out += '<path d="' + top + ' V112 H12 Z" fill="' + c + '" opacity="' + f2(0.14 + s * 0.16) + '"/>';
+                }
+                return out;
+              }
+              return '<defs><linearGradient id="wg-' + uidKey + '" gradientUnits="userSpaceOnUse" x1="10" y1="8" x2="210" y2="116"><stop offset="0%" stop-color="' + c + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + c + '" stop-opacity="0.02"/></linearGradient></defs>'
+                + '<rect x="10" y="8" width="200" height="108" rx="8" fill="' + c + '" fill-opacity="0.05"/>'
+                + '<polygon points="28,8 84,8 46,116 10,116" fill="url(#wg-' + uidKey + ')"/>'
+                + '<polygon points="104,8 176,8 134,116 74,116" fill="url(#wg-' + uidKey + ')"/>';
+            }
+          };
+        });
+
+        // 4. 極簡植物與手繪塗鴉 1,000 款（Botanical, Line Foliage, Simple Drawn Objects & Doodle Line）
+        const simpleObjects = [
+          'M34 52 H78 V84 A20 20 0 0 1 38 84 Z M78 58 H88 A8 8 0 0 1 88 74 H78 M46 42 C44 34 50 28 48 22 M60 40 C58 32 64 26 62 20',
+          'M24 38 H96 V82 H24 Z M24 38 L60 64 L96 38',
+          'M60 54 C46 36 22 38 24 58 C26 76 50 70 60 54 C70 70 94 76 96 58 C98 38 74 36 60 54 Z M60 54 L44 92 M60 54 L76 92',
+          'M46 36 H74 V92 H46 Z M60 36 V26 C56 20 64 16 60 12 M38 92 H82',
+          'M26 30 H94 V86 H26 Z M60 30 V86 M36 44 H50 M36 56 H50 M70 44 H84 M70 56 H84',
+          'M24 40 H96 V88 H24 Z M42 40 L48 28 H72 L78 40 M60 52 A12 12 0 1 0 60 76 A12 12 0 1 0 60 52 Z',
+          'M36 42 A14 14 0 1 0 36 70 A14 14 0 1 0 36 42 Z M84 42 A14 14 0 1 0 84 70 A14 14 0 1 0 84 42 Z M50 54 H70',
+          'M44 26 A14 14 0 1 0 44 54 A14 14 0 1 0 44 26 Z M44 54 V98 M44 76 H58 M44 88 H56'
+        ];
+
+        const botanicals = Array.from({ length: 1000 }, (_, i) => {
+          const mode = i % 10;
+          const seed = 1400000 + i * 163;
+          const vb = (mode === 4 || mode === 6) ? '0 0 180 80' : '0 0 120 120';
+          const tagsMap = [
+            'minimalist botanical line foliage leaf olive eucalyptus stem 植物 極簡植物 葉片 細線',
+            'minimalist botanical line foliage leaf wash organic 雙層葉 植物線條 葉片',
+            'minimalist botanical line foliage monstera ginkgo tulip daisy 花朵 葉片 植物',
+            'minimalist botanical simple drawn objects simplifiedillo vase bouquet 花瓶 植物',
+            'doodle line arrow hand drawn sketch pointer 塗鴉 箭頭 手繪塗鴉',
+            'doodle line star sparkle burst asterisk 塗鴉 星號 閃光 塗鴉線條',
+            'doodle line underline circle highlight squiggle 塗鴉 底線 圈選 手繪',
+            'simple drawn objects simplifiedillo doodle line coffee envelope bow book camera 手繪小物件 塗鴉',
+            'doodle line simple drawn objects sun moon sprout raindrop rainbow 手繪 自然 塗鴉',
+            'minimalist botanical line foliage corner sprig wreath frame 植物邊角 葉枝 裝飾'
+          ];
+          return {
+            id: 'bot-p-' + pad4(i + 1),
+            name: botNames[mode] + ' ' + pad4(i + 1),
+            cat: '植物塗鴉',
+            vb: vb,
+            tags: tagsMap[mode],
+            renderInner: function (c) {
+              const rng = createRng(seed);
+              const sw = f1(1.5 + rng() * 0.8);
+              if (mode === 0 || mode === 1) {
+                const isWash = mode === 1;
+                const pairs = 2 + (i % 4);
+                const lean = (rng() - 0.5) * 26;
+                let out = '<path d="M60 110 Q' + f1(60 + lean) + ' 60 ' + f1(60 - lean * 0.5) + ' 14" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                for (let k = 0; k < pairs; k++) {
+                  const t = (k + 0.5) / pairs;
+                  const sx = 60 + lean * 0.45 * Math.sin(t * Math.PI);
+                  const sy = 100 - t * 76;
+                  const lw = 14 + (1 - Math.abs(t - 0.5)) * 18;
+                  const lh = 8 + rng() * 6;
+                  const lShape = 'M' + f1(sx) + ' ' + f1(sy) + ' Q' + f1(sx - lw * 0.6) + ' ' + f1(sy - lh * 1.4) + ' ' + f1(sx - lw) + ' ' + f1(sy - lh) + ' Q' + f1(sx - lw * 0.5) + ' ' + f1(sy + lh * 0.5) + ' ' + f1(sx) + ' ' + f1(sy) + ' Z';
+                  const rShape = 'M' + f1(sx) + ' ' + f1(sy - 5) + ' Q' + f1(sx + lw * 0.6) + ' ' + f1(sy - 5 - lh * 1.4) + ' ' + f1(sx + lw) + ' ' + f1(sy - 5 - lh) + ' Q' + f1(sx + lw * 0.5) + ' ' + f1(sy - 5 + lh * 0.5) + ' ' + f1(sx) + ' ' + f1(sy - 5) + ' Z';
+                  if (isWash) {
+                    out += '<path d="' + lShape + '" transform="translate(3 3)" fill="' + c + '" opacity="0.28"/><path d="' + rShape + '" transform="translate(3 3)" fill="' + c + '" opacity="0.28"/>';
+                  }
+                  out += '<path d="' + lShape + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><path d="' + rShape + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
+                }
+                return out;
+              }
+              if (mode === 2) {
+                const sub = i % 3;
+                if (sub === 0) {
+                  return '<path d="M60 108 V72 M60 72 L20 40 Q42 12 60 32 Q78 12 100 40 Z" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round"/><path d="M60 72 L42 36 M60 72 L78 36" stroke="' + c + '" stroke-width="1"/>';
+                }
+                if (sub === 1) {
+                  const petals = 5 + (i % 4);
+                  let out = '<line x1="60" y1="60" x2="60" y2="108" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                  for (let k = 0; k < petals; k++) {
+                    const a = (k / petals) * Math.PI * 2;
+                    out += '<ellipse cx="' + f1(60 + Math.cos(a) * 16) + '" cy="' + f1(48 + Math.sin(a) * 16) + '" rx="9" ry="15" transform="rotate(' + f1((a * 180) / Math.PI + 90) + ' ' + f1(60 + Math.cos(a) * 16) + ' ' + f1(48 + Math.sin(a) * 16) + ')" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.2" stroke="' + c + '" stroke-width="' + sw + '"/>';
+                  }
+                  return out + '<circle cx="60" cy="48" r="6" fill="' + c + '"/>';
+                }
+                return '<path d="M60 106 V60 M60 60 C38 56 34 36 42 22 L52 34 L60 18 L68 34 L78 22 C86 36 82 56 60 60 Z" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.22" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+              }
+              if (mode === 3) {
+                const vw = 28 + rng() * 14;
+                const vase = 'M' + f1(60 - vw) + ' 104 Q' + f1(60 - vw - 8) + ' 76 ' + f1(60 - vw * 0.45) + ' 64 H' + f1(60 + vw * 0.45) + ' Q' + f1(60 + vw + 8) + ' 76 ' + f1(60 + vw) + ' 104 Z';
+                return '<path d="' + vase + '" fill="' + (i % 2 === 0 ? c : 'none') + '" fill-opacity="0.18" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round"/>'
+                  + '<path d="M60 64 Q44 38 34 22 M60 64 V18 M60 64 Q76 40 86 24" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>'
+                  + '<circle cx="34" cy="22" r="5" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><circle cx="60" cy="18" r="6" fill="' + c + '" opacity="0.65"/><circle cx="86" cy="24" r="5" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
+              }
+              if (mode === 4) {
+                const v = i % 3;
+                if (v === 0) return '<path d="M16 56 Q80 8 158 38 M142 22 L162 39 L140 50" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+                if (v === 1) return '<path d="M16 48 C56 12 102 68 86 42 C72 20 120 18 160 44 M144 30 L162 45 L144 56" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+                return '<path d="M22 40 H156 M140 26 L158 40 L140 54 M38 26 L20 40 L38 54" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="' + (i % 2 === 0 ? '6 5' : 'none') + '"/>';
+              }
+              if (mode === 5) {
+                const v = i % 3;
+                if (v === 0) return '<path d="M60 14 V106 M14 60 H106 M28 28 L92 92 M92 28 L28 92" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                if (v === 1) return '<path d="M46 22 Q48 48 74 50 Q48 52 46 78 Q44 52 18 50 Q44 48 46 22 Z M86 58 Q87 74 102 75 Q87 76 86 92 Q85 76 70 75 Q85 74 86 58 Z" fill="' + (i % 2 === 0 ? 'none' : c) + '" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round"/>';
+                return '<path d="M36 42 L20 26 M60 32 V14 M84 42 L100 26 M32 64 H16 M88 64 H104 M42 86 L28 100 M78 86 L92 100" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+              }
+              if (mode === 6) {
+                const v = i % 3;
+                if (v === 0) return '<path d="M12 46 Q46 28 84 44 T168 38 M26 56 Q72 44 152 54" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                if (v === 1) return '<path d="M90 12 C142 10 168 24 166 42 C164 60 132 70 86 68 C36 66 12 54 14 38 C16 20 50 10 104 16" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                return '<path d="M14 42 Q26 24 38 42 T62 42 T86 42 T110 42 T134 42 T158 42" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+              }
+              if (mode === 7) {
+                const d = simpleObjects[i % simpleObjects.length];
+                const rot = (rng() - 0.5) * 14;
+                return '<g transform="rotate(' + f1(rot) + ' 60 60)"><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/></g>';
+              }
+              if (mode === 8) {
+                const v = i % 4;
+                if (v === 0) return '<circle cx="60" cy="60" r="20" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><path d="M60 18 V28 M60 92 V102 M18 60 H28 M92 60 H102 M30 30 L37 37 M83 83 L90 90 M90 30 L83 37 M37 83 L30 90" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                if (v === 1) return '<path d="M68 24 A34 34 0 1 0 92 78 A26 26 0 1 1 68 24 Z" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><circle cx="88" cy="36" r="2.5" fill="' + c + '"/><circle cx="96" cy="52" r="2" fill="' + c + '"/>';
+                if (v === 2) return '<path d="M22 92 A38 38 0 0 1 98 92 M34 92 A26 26 0 0 1 86 92 M46 92 A14 14 0 0 1 74 92" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+                return '<path d="M60 22 C60 22 86 58 86 78 A26 26 0 0 1 34 78 C34 58 60 22 60 22 Z" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/><circle cx="28" cy="40" r="3" fill="' + c + '"/><circle cx="94" cy="34" r="2.5" fill="' + c + '"/>';
+              }
+              return '<path d="M16 104 Q22 44 102 18 M28 74 C18 64 20 50 32 48 C34 60 32 68 28 74 M44 54 C36 42 40 28 52 28 C54 40 50 48 44 54 M66 36 C60 24 66 14 78 16 C78 28 74 34 66 36 M40 66 C52 66 60 72 60 82 C48 80 42 74 40 66 M60 48 C72 48 82 54 80 64 C70 62 62 56 60 48" fill="none" stroke="' + c + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>';
+            }
+          };
+        });
+
+        return { monolines, minimalBlobs, warmPaper, botanicals };
+      }
+
+      // ===== 14,000 款純 SVG 生成核心（4 大極簡新系列 + 原有 10 大分類） =====
       function build10000Assets() {
         const crayonNames = ['橫掃蠟筆', '斜刷粉彩', '亂線塗塊', '手繪蠟圈', '蠟筆彩虹', '交叉排線', '油粉暈斑', '雙層蠟線', '蠟筆捲線', '蠟筆幾框', '粉彩波峰', '蠟質星心'];
         const starNames = ['銳角星芒', '軟萌圓星', '編輯閃星', '星座連線', '星塵群組', '星環徽章', '劃空流星', '雙層疊星', '放射日星', '蠟筆手星', '軌跡軌道星', '菱星十字'];
@@ -1986,8 +2566,12 @@
           };
         });
 
-        // 交錯排列，讓「全部」分類一開始就同時呈現 10 大系列
-        const buckets = [crayons, stars, hearts, dots, lines, fogs, clouds, geos, frames, naturals];
+        // 將 4 大極簡新系列放在最前面，讓「全部」分類一開始就呈現 Monoline / 有機色塊 / 暖調紙感 / 植物塗鴉
+        const curated = buildCuratedMinimalAssets();
+        const buckets = [
+          curated.monolines, curated.minimalBlobs, curated.warmPaper, curated.botanicals,
+          crayons, stars, hearts, dots, lines, fogs, clouds, geos, frames, naturals
+        ];
         const maxLen = Math.max.apply(null, buckets.map((b) => b.length));
         const all = [];
         for (let i = 0; i < maxLen; i++) {
@@ -2032,6 +2616,11 @@
           .replace(/stroke-linecap=/g, 'strokeLinecap=')
           .replace(/stroke-linejoin=/g, 'strokeLinejoin=')
           .replace(/stroke-dasharray=/g, 'strokeDasharray=')
+          .replace(/stroke-opacity=/g, 'strokeOpacity=')
+          .replace(/stroke-miterlimit=/g, 'strokeMiterlimit=')
+          .replace(/fill-opacity=/g, 'fillOpacity=')
+          .replace(/fill-rule=/g, 'fillRule=')
+          .replace(/clip-rule=/g, 'clipRule=')
           .replace(/stop-color=/g, 'stopColor=')
           .replace(/stop-opacity=/g, 'stopOpacity=')
           .replace(/clip-path=/g, 'clipPath=');
@@ -2086,7 +2675,23 @@
       // ===== 應用程式初始化 =====
       try {
         const ASSETS = build10000Assets();
-        const CATEGORIES = ['全部', '蠟筆', '星星', '愛心', '點陣', '線條', '霧氣', '雲朵', '幾何', '框線標籤', '自然塗鴉'];
+        const CATEGORIES = ['全部', '單線插畫', '有機色塊', '暖調紙感', '植物塗鴉', '蠟筆', '星星', '愛心', '點陣', '線條', '霧氣', '雲朵', '幾何', '框線標籤', '自然塗鴉'];
+        const STYLE_TAGS = [
+          { label: 'Monoline', q: 'monoline' },
+          { label: 'One line', q: 'one line' },
+          { label: 'Minimalist icon', q: 'minimalist icon' },
+          { label: 'Thin line', q: 'thin line' },
+          { label: 'Organic blob', q: 'organic blob' },
+          { label: 'Freeform', q: 'freeform' },
+          { label: 'Patterns 底紋', q: 'minimalist patterns' },
+          { label: 'Warm minimalism', q: 'warm minimalism' },
+          { label: 'Scandi 北歐', q: 'scandi' },
+          { label: 'Paper texture 紙感', q: 'paper texture' },
+          { label: 'Grainy gradient 顆粒', q: 'grainy gradient' },
+          { label: 'Botanical 植物', q: 'minimalist botanical' },
+          { label: 'Simple objects 物件', q: 'simple drawn objects' },
+          { label: 'Doodle line 塗鴉', q: 'doodle line' }
+        ];
         const CAT_COUNTS = {};
         CATEGORIES.forEach((cat) => {
           CAT_COUNTS[cat] = cat === '全部' ? ASSETS.length : ASSETS.filter((a) => a.cat === cat).length;
@@ -2109,6 +2714,7 @@
         // DOM 參照
         const elGrid = document.getElementById('grid');
         const elCatRow = document.getElementById('catRow');
+        const elStyleTagRow = document.getElementById('styleTagRow');
         const elSearch = document.getElementById('searchInput');
         const elJumpInput = document.getElementById('jumpInput');
         const elJumpBtn = document.getElementById('jumpBtn');
@@ -2132,13 +2738,75 @@
         const elDownloadTxtBtn = document.getElementById('downloadTxtBtn');
         const elDownloadJsonBtn = document.getElementById('downloadJsonBtn');
         const elDownloadSpriteBtn = document.getElementById('downloadSpriteBtn');
+        const elModalCloseBtn = document.getElementById('modalCloseBtn');
+        const elModalCopyBtn = document.getElementById('modalCopyBtn');
+        const elModalDownloadBtn = document.getElementById('modalDownloadBtn');
+
+        let toastTimer = null;
+        function showToast(msg) {
+          elToast.textContent = msg;
+          elToast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+        }
+
+        function getActiveColor() {
+          return state.useCurrentColor ? 'currentColor' : state.color;
+        }
+
+        function updateModalContent() {
+          if (!state.activeAsset) return;
+          const asset = state.activeAsset;
+          const color = getActiveColor();
+          elModalTitle.textContent = asset.name;
+          elModalSubtitle.textContent = asset.id + ' · ' + asset.cat + ' · viewBox="' + asset.vb + '"';
+          elModalPreview.className = 'modal-preview preview-surface-' + state.previewBg;
+          elModalPreview.innerHTML = buildStandaloneSvg(asset, color, 'm');
+          const exportSvg = buildStandaloneSvg(asset, color, 'exp');
+          elModalCode.value = state.modalFmt === 'jsx' ? toJsxSvg(exportSvg) : (state.modalFmt === 'dataurl' ? toDataUrl(exportSvg) : exportSvg);
+        }
+
+        function openModal(asset) {
+          state.activeAsset = asset;
+          updateModalContent();
+          elModalBackdrop.classList.add('open');
+        }
+
+        function closeModal() {
+          state.activeAsset = null;
+          elModalBackdrop.classList.remove('open');
+        }
+
+        function renderStyleTags() {
+          elStyleTagRow.innerHTML = '<span class="tag-label">風格標籤</span>';
+          const qCur = state.query.trim().toLowerCase();
+          STYLE_TAGS.forEach((tag) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tag-chip' + (qCur === tag.q ? ' active' : '');
+            btn.textContent = tag.label;
+            btn.addEventListener('click', () => {
+              const nextQ = qCur === tag.q ? '' : tag.q;
+              state.query = nextQ;
+              state.cat = '全部';
+              state.offset = 0;
+              state.limit = PAGE_SIZE;
+              elSearch.value = nextQ;
+              renderCategories();
+              renderStyleTags();
+              renderGrid();
+            });
+            elStyleTagRow.appendChild(btn);
+          });
+        }
 
         function getFilteredAssets() {
           const base = state.shuffledOrder ? state.shuffledOrder : ASSETS;
           const q = state.query.trim().toLowerCase();
           return base.filter((a) => {
             const matchCat = state.cat === '全部' || a.cat === state.cat;
-            const matchQ = !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.cat.includes(q);
+            const tags = (a.tags || '').toLowerCase();
+            const matchQ = !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.cat.includes(q) || tags.includes(q);
             return matchCat && matchQ;
           });
         }
@@ -2319,8 +2987,95 @@
             state.query = val;
             state.offset = 0;
             state.limit = PAGE_SIZE;
+            renderStyleTags();
             renderGrid();
           }, 80);
+        });
+
+        elJumpInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') elJumpBtn.click();
+        });
+
+        elColorPicker.addEventListener('input', (e) => {
+          state.useCurrentColor = false;
+          state.color = e.target.value.toUpperCase();
+          elHexInput.value = state.color;
+          elCurrentColorBtn.classList.remove('active');
+          renderSwatches();
+          renderGrid();
+          if (state.activeAsset) updateModalContent();
+        });
+
+        elHexInput.addEventListener('input', (e) => {
+          const norm = normalizeHex(e.target.value);
+          if (norm) {
+            state.useCurrentColor = false;
+            state.color = norm;
+            elColorPicker.value = norm;
+            elCurrentColorBtn.classList.remove('active');
+            renderSwatches();
+            renderGrid();
+            if (state.activeAsset) updateModalContent();
+          }
+        });
+
+        elHexInput.addEventListener('blur', () => {
+          elHexInput.value = state.color;
+        });
+
+        elCurrentColorBtn.addEventListener('click', () => {
+          state.useCurrentColor = !state.useCurrentColor;
+          elCurrentColorBtn.classList.toggle('active', state.useCurrentColor);
+          renderSwatches();
+          renderGrid();
+          if (state.activeAsset) updateModalContent();
+          showToast(state.useCurrentColor ? '已改用 currentColor 繼承色' : '已恢復指定色碼 ' + state.color);
+        });
+
+        document.querySelectorAll('.bg-switcher button').forEach((btn) => {
+          btn.addEventListener('click', () => setPreviewBg(btn.getAttribute('data-pbg')));
+        });
+
+        elThemeBtn.addEventListener('click', () => {
+          const root = document.documentElement;
+          const cur = root.getAttribute('data-theme');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = cur === 'dark' || (!cur && prefersDark);
+          root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+          showToast(isDark ? '已切換為淺色介面' : '已切換為深色介面');
+        });
+
+        elModalCloseBtn.addEventListener('click', closeModal);
+        elModalBackdrop.addEventListener('click', (e) => {
+          if (e.target === elModalBackdrop) closeModal();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && elModalBackdrop.classList.contains('open')) closeModal();
+        });
+
+        document.querySelectorAll('.format-tabs button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.modalFmt = btn.getAttribute('data-fmt');
+            document.querySelectorAll('.format-tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+            updateModalContent();
+          });
+        });
+
+        elModalCopyBtn.addEventListener('click', async () => {
+          const ok = await copyText(elModalCode.value);
+          if (ok) {
+            showToast('已複製 ' + state.modalFmt.toUpperCase() + ' 程式碼');
+          } else {
+            elModalCode.select();
+            showToast('請長按或 Ctrl+C 手動複製');
+          }
+        });
+
+        elModalDownloadBtn.addEventListener('click', () => {
+          if (!state.activeAsset) return;
+          const svgStr = buildStandaloneSvg(state.activeAsset, getActiveColor(), 'exp');
+          downloadFile(svgStr, state.activeAsset.id + '.svg', 'image/svg+xml;charset=utf-8');
+          showToast('已下載 ' + state.activeAsset.id + '.svg');
         });
 
         elJumpBtn.addEventListener('click', () => {
@@ -2359,7 +3114,7 @@
             }
             state.shuffledOrder = copy;
             elShuffleBtn.classList.add('active');
-            showToast('已隨機洗牌全部 10,000 款');
+            showToast('已隨機洗牌全部 14,000 款');
           }
           state.offset = 0;
           state.limit = PAGE_SIZE;
@@ -2396,12 +3151,12 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'svgs-' + state.cat + '-' + list.length + '.txt';
+            link.download = 'svg-14000-library.txt';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast('已下載 ' + list.length.toLocaleString() + ' 款 .txt');
+            showToast('已下載 svg-14000-library.txt');
           } finally {
             setExportButtonsDisabled(false);
           }
@@ -2422,12 +3177,12 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'svg-10000-library.txt';
+            link.download = 'svg-14000-library.json';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast('已下載 svg-10000-library.txt');
+            showToast('已下載 svg-14000-library.json');
           } finally {
             setExportButtonsDisabled(false);
           }
@@ -2454,12 +3209,12 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'svg-10000-library.json';
+            link.download = 'svg-14000-library.json';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast('已下載 svg-10000-library.json');
+            showToast('已下載 svg-14000-library.json');
           } finally {
             setExportButtonsDisabled(false);
           }
@@ -2492,12 +3247,12 @@
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = 'svg-sprite-10000.svg';
+            link.download = 'svg-sprite-14000.svg';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 1500);
-            showToast('已下載 svg-sprite-10000.svg');
+            showToast('已下載 svg-sprite-14000.svg');
           } finally {
             setExportButtonsDisabled(false);
           }
@@ -2506,6 +3261,7 @@
         // 啟動繪製
         renderSwatches();
         renderCategories();
+        renderStyleTags();
         renderGrid();
       } catch (err) {
         const banner = document.getElementById('errorBanner');
