@@ -3868,7 +3868,7 @@ function StudioInner() {
                           const rect = calcDefaultSvgSize(item.vb);
                           addElement({ type: 'svg', svgId: item.id, ...rect, colorRole: 'accent', opacity: item.cat === '霧氣' ? 0.75 : 0.95 });
                         }}
-                        className="p-2 rounded-xl border border-stone-200 bg-stone-50/70 hover:border-[#1E4D40] hover:bg-white flex flex-col items-center gap-1"
+                        className={`p-2 rounded-xl border flex flex-col items-center gap-1 ${theme.id === 'vinyl' ? 'border-stone-700 bg-stone-900 hover:border-stone-500 hover:bg-stone-800' : 'border-stone-200 bg-stone-50/70 hover:border-[#1E4D40] hover:bg-white'}`}
                       >
                         <div
                           className="w-full h-11 flex items-center justify-center"
@@ -3876,7 +3876,7 @@ function StudioInner() {
                             __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${item.vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${item.render(theme.primary)}</svg>`
                           }}
                         />
-                        <span className="text-[10px] leading-tight text-stone-600 line-clamp-2 w-full text-center">{item.name}</span>
+                        <span className={`text-[10px] leading-tight line-clamp-2 w-full text-center ${theme.id === 'vinyl' ? 'text-stone-200' : 'text-stone-600'}`}>{item.name}</span>
                       </button>
                     ))}
                   </div>
