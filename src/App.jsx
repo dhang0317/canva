@@ -2150,14 +2150,6 @@ function StudioInner() {
   // 自動載入 Google Fonts、列印樣式與視窗自動縮放（Auto-Fit）
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      const linkId = 'studio-google-fonts';
-      if (!document.getElementById(linkId)) {
-        const link = document.createElement('link');
-        link.id = linkId;
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@400;700&display=swap';
-        document.head.appendChild(link);
-      }
       const styleId = 'studio-helper-styles';
       if (!document.getElementById(styleId)) {
         const st = document.createElement('style');
@@ -2445,7 +2437,7 @@ function StudioInner() {
     setSelectedId(newEl.id);
     setToolMode('select');
     setMultiSelectMode(false);
-    setRightTab('style');
+    if (newEl.type !== 'svg') setRightTab('style');
   };
 
   const deleteSelected = () => {
@@ -2528,6 +2520,7 @@ function StudioInner() {
       showToast('至少需保留 1 頁');
       return;
     }
+    if (typeof window !== 'undefined' && !window.confirm(`確定要刪除第 ${String(idx + 1).padStart(2, '0')} 頁嗎？`)) return;
     const next = slides.filter((_, i) => i !== idx);
     commit(next);
     setCurrentIdx(Math.min(idx, next.length - 1));
@@ -2584,13 +2577,14 @@ function StudioInner() {
   };
 
   const resetToDefault = () => {
+    setMenuOpen(false);
+    if (typeof window !== 'undefined' && !window.confirm('確定要重設為預設簡報嗎？目前未匯出的內容將會被取代（可用 Ctrl+Z 復原）。')) return;
     const fresh = createInitialSlides();
     commit(fresh);
     setThemeId('cobalt');
     setCurrentIdx(0);
     setSelectedId(null);
     setPan({ x: 0, y: 0 });
-    setMenuOpen(false);
     showToast('已重設為預設簡報');
   };
 
@@ -3269,7 +3263,7 @@ function StudioInner() {
   ];
 
   return (
-    <div className="h-[100dvh] w-screen flex flex-col bg-stone-100 text-stone-800 overflow-hidden select-none">
+    <div className="h-[100dvh] w-full flex flex-col bg-stone-100 text-stone-800 overflow-hidden select-none">
       {/* Top Bar */}
       <header className="shrink-0 h-12 px-3 bg-white border-b border-stone-200 flex items-center justify-between gap-2 relative z-30">
         <div className="flex items-center gap-2 min-w-0">
@@ -3665,16 +3659,18 @@ function StudioInner() {
 
           {/* Mobile Slide Pills + Quick Slide Actions */}
           <div className="lg:hidden shrink-0 px-2.5 py-1.5 bg-white border-t border-stone-200 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              {slides.map((sl, i) => (
-                <button
-                  key={sl.id}
-                  onClick={() => { setCurrentIdx(i); setSelectedId(null); }}
-                  className={`shrink-0 px-3 py-1 rounded-lg text-xs font-mono border ${i === currentIdx ? 'bg-[#1E4D40] text-white border-[#1E4D40]' : 'bg-stone-50 text-stone-600 border-stone-200'}`}
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </button>
-              ))}
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+                {slides.map((sl, i) => (
+                  <button
+                    key={sl.id}
+                    onClick={() => { setCurrentIdx(i); setSelectedId(null); }}
+                    className={`shrink-0 px-3 py-1 rounded-lg text-xs font-mono border ${i === currentIdx ? 'bg-[#1E4D40] text-white border-[#1E4D40]' : 'bg-stone-50 text-stone-600 border-stone-200'}`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </button>
+                ))}
+              </div>
               <button onClick={addSlide} className="shrink-0 px-2.5 py-1 rounded-lg text-xs border border-stone-200 bg-white" title="新增頁面">
                 ＋
               </button>
@@ -3722,10 +3718,19 @@ function StudioInner() {
                     value={svgQuery}
                     onChange={(e) => setSvgQuery(e.target.value)}
                     placeholder={`搜尋 ${GEOMETRIC_SVGS.length.toLocaleString()} 款（蠟筆、星、愛心、點、線、霧、雲...）`}
-                    className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:border-[#1E4D40]"
+                    className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 focus:outline-none focus:border-[#1E4D40]"
                   />
+                  {svgQuery && (
+                    <button
+                      onClick={() => setSvgQuery('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-stone-200 text-stone-400 hover:text-stone-700"
+                      title="清除搜尋"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
-                <div className="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                <div className="flex flex-wrap gap-1 pb-0.5">
                   {SVG_CATEGORIES.map((cat) => (
                     <button
                       key={cat}
@@ -3740,26 +3745,38 @@ function StudioInner() {
                   <span>{svgCat} · 共 {filteredSvgs.length.toLocaleString()} 款</span>
                   <span>顯示 {visibleSvgs.length} / {filteredSvgs.length}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {visibleSvgs.map((item) => (
+                {visibleSvgs.length === 0 ? (
+                  <div className="py-8 px-3 rounded-xl border border-dashed border-stone-200 bg-stone-50/70 text-center space-y-2">
+                    <p className="text-xs text-stone-500">找不到相符的元素</p>
                     <button
-                      key={item.id}
-                      onClick={() => {
-                        const rect = calcDefaultSvgSize(item.vb);
-                        addElement({ type: 'svg', svgId: item.id, ...rect, colorRole: 'accent', opacity: item.cat === '霧氣' ? 0.75 : 0.95 });
-                      }}
-                      className="p-2 rounded-xl border border-stone-200 bg-stone-50/70 hover:border-[#1E4D40] hover:bg-white flex flex-col items-center gap-1"
+                      onClick={() => { setSvgQuery(''); setSvgCat('全部'); }}
+                      className="px-3 py-1 rounded-lg border border-stone-200 bg-white hover:border-[#1E4D40] text-xs text-stone-700"
                     >
-                      <div
-                        className="w-full h-10 flex items-center justify-center"
-                        dangerouslySetInnerHTML={{
-                          __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${item.vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${item.render(theme.primary)}</svg>`
-                        }}
-                      />
-                      <span className="text-[10px] text-stone-600 truncate w-full text-center">{item.name}</span>
+                      清除篩選
                     </button>
-                  ))}
-                </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {visibleSvgs.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          const rect = calcDefaultSvgSize(item.vb);
+                          addElement({ type: 'svg', svgId: item.id, ...rect, colorRole: 'accent', opacity: item.cat === '霧氣' ? 0.75 : 0.95 });
+                        }}
+                        className="p-2 rounded-xl border border-stone-200 bg-stone-50/70 hover:border-[#1E4D40] hover:bg-white flex flex-col items-center gap-1"
+                      >
+                        <div
+                          className="w-full h-11 flex items-center justify-center"
+                          dangerouslySetInnerHTML={{
+                            __html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${item.vb}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">${item.render(theme.primary)}</svg>`
+                          }}
+                        />
+                        <span className="text-[10px] leading-tight text-stone-600 line-clamp-2 w-full text-center">{item.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {filteredSvgs.length > visibleSvgs.length && (
                   <div className="pt-1 flex gap-1.5">
                     <button
@@ -3928,7 +3945,7 @@ function StudioInner() {
 
                 {!selectedEl.locked && (
                   <div className="px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200/70 text-[10px] text-emerald-900">
-                    錨點縮放提示：右手按住此元素原地不動，左手貼上來滑動即可縮放。
+                    縮放提示：桌機可拖曳四周 8 個控點；觸控裝置可一手按住元素、另一手滑動縮放。
                   </div>
                 )}
 
@@ -4159,7 +4176,7 @@ function StudioInner() {
                           onClick={() => updateSelected({ colorRole: cr.id, isColorOverridden: false, customColor: undefined })}
                           className={`py-1 rounded border text-[10px] flex items-center justify-center gap-1 ${active ? 'border-[#1E4D40] bg-emerald-50 text-[#1E4D40] font-medium' : 'border-stone-200 text-stone-600'}`}
                         >
-                          <span className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: previewColor }} />
+                          <span className="w-2.5 h-2.5 rounded-full ring-1 ring-black/25 shrink-0" style={{ backgroundColor: previewColor }} />
                           {cr.name}
                         </button>
                       );
