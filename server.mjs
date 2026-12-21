@@ -11,6 +11,27 @@ const FIREBASE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBA
 const CANVAS_W = 960;
 const CANVAS_H = 540;
 const VALID_THEMES = ['paper', 'vinyl', 'cobalt', 'gallery', 'matcha', 'terracotta'];
+const SVG_LIB_14K_CATEGORIES = ['單線插畫', '有機色塊', '暖調紙感', '植物塗鴉', '蠟筆', '星星', '愛心', '點陣', '線條', '霧氣', '雲朵', '幾何', '框線標籤', '自然塗鴉'];
+const BUILTIN_SVG_CATEGORIES = ['蠟筆', '星星', '愛心', '點陣', '線條', '霧氣', '雲朵', '繞圈線', '網格點', '有機塊', '幾何形', '星芒標', '筆觸線', '框線標籤', '自然有機', '印章徽章'];
+
+function loadBuiltinSvgIndex() {
+  try {
+    const src = fs.readFileSync(path.join(__dirname, 'src', 'App.jsx'), 'utf8');
+    const items = [];
+    const re = /id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*cat:\s*'([^']+)'/g;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      if (BUILTIN_SVG_CATEGORIES.includes(m[3])) {
+        items.push({ id: m[1], name: m[2], cat: m[3] });
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+const BUILTIN_SVG_INDEX = loadBuiltinSvgIndex();
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -209,10 +230,60 @@ const MCP_TOOLS = [
         elementId: { type: 'string' }
       }
     }
+  },
+  {
+    name: 'list_svg_categories',
+    description: 'List SVG categories and counts for both the built-in slide editor library and the 14,000 SVG external library.',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'search_svgs',
+    description: 'Search built-in slide editor SVGs by keyword or category to get valid svgIds for add_svg.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional keyword to match id, name, or category' },
+        category: { type: 'string', description: 'Optional category filter' },
+        limit: { type: 'integer', minimum: 1, maximum: 100, default: 30 }
+      }
+    }
   }
 ];
 
 async function runMcpTool(name, args = {}) {
+  if (name === 'list_svg_categories') {
+    const counts = {};
+    for (const item of BUILTIN_SVG_INDEX) {
+      counts[item.cat] = (counts[item.cat] || 0) + 1;
+    }
+    return {
+      builtin: {
+        indexedCount: BUILTIN_SVG_INDEX.length,
+        categories: BUILTIN_SVG_CATEGORIES.map((c) => ({ name: c, count: counts[c] || 0 })),
+        note: 'Use search_svgs to find valid svgIds for add_svg.'
+      },
+      external14k: {
+        total: 14000,
+        url: 'https://canva-studio-slides-166915292041.asia-east1.run.app/svg-library.html',
+        categories: SVG_LIB_14K_CATEGORIES
+      }
+    };
+  }
+  if (name === 'search_svgs') {
+    const q = String(args.query || '').trim().toLowerCase();
+    const cat = String(args.category || '').trim();
+    const limit = clamp(Number(args.limit) || 30, 1, 100);
+    const matches = BUILTIN_SVG_INDEX.filter((item) => {
+      if (cat && cat !== '全部' && item.cat !== cat) return false;
+      if (!q) return true;
+      return item.id.toLowerCase().includes(q) || item.name.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+    });
+    return {
+      totalMatched: matches.length,
+      items: matches.slice(0, limit)
+    };
+  }
+
   const docId = String(args.docId || 'deck-mcp').trim();
   const doc = await fetchDoc(docId);
 
