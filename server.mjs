@@ -232,6 +232,63 @@ const MCP_TOOLS = [
     }
   },
   {
+    name: 'delete_slide',
+    description: 'Delete a slide by 0-based index (at least 1 slide must remain).',
+    inputSchema: {
+      type: 'object',
+      required: ['slideIndex'],
+      properties: {
+        docId: { type: 'string', default: 'deck-mcp' },
+        slideIndex: { type: 'integer', minimum: 0 }
+      }
+    }
+  },
+  {
+    name: 'clear_slide',
+    description: 'Remove all elements from a slide without deleting the slide itself.',
+    inputSchema: {
+      type: 'object',
+      required: ['slideIndex'],
+      properties: {
+        docId: { type: 'string', default: 'deck-mcp' },
+        slideIndex: { type: 'integer', minimum: 0 }
+      }
+    }
+  },
+  {
+    name: 'clear_presentation',
+    description: 'Clear the entire presentation back to 1 empty slide (optionally setting a new themeId).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        docId: { type: 'string', default: 'deck-mcp' },
+        themeId: { type: 'string', enum: VALID_THEMES }
+      }
+    }
+  },
+  {
+    name: 'batch_update',
+    description: 'Execute multiple operations atomically with a single Firestore read/write (prevents race conditions).',
+    inputSchema: {
+      type: 'object',
+      required: ['actions'],
+      properties: {
+        docId: { type: 'string', default: 'deck-mcp' },
+        actions: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['tool'],
+            properties: {
+              tool: { type: 'string' },
+              args: { type: 'object' }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
     name: 'list_svg_categories',
     description: 'List SVG categories and counts for both the built-in slide editor library and the 14,000 SVG external library.',
     inputSchema: { type: 'object', properties: {} }
@@ -249,6 +306,125 @@ const MCP_TOOLS = [
     }
   }
 ];
+
+const docLocks = new Map();
+async function withDocLock(docId, fn) {
+  const prev = docLocks.get(docId) || Promise.resolve();
+  let release;
+  const next = new Promise((r) => { release = r; });
+  docLocks.set(docId, prev.then(() => next));
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (docLocks.get(docId) === next) docLocks.delete(docId);
+  }
+}
+
+function normalizeText(val) {
+  return typeof val === 'string' ? val.replace(/\\n/g, '\n') : val;
+}
+
+function applyDocOp(doc, name, args = {}) {
+  switch (name) {
+    case 'set_theme':
+      if (!VALID_THEMES.includes(args.themeId)) throw new Error(`Invalid themeId: ${args.themeId}`);
+      doc.themeId = args.themeId;
+      return { ok: true, themeId: doc.themeId };
+    case 'create_slide': {
+      const idx = doc.slides.length;
+      const slide = { id: uid(), label: args.label || String(idx + 1).padStart(2, '0'), elements: [] };
+      doc.slides.push(slide);
+      doc.currentIdx = idx;
+      return { ok: true, slideIndex: idx, slide };
+    }
+    case 'delete_slide': {
+      if (doc.slides.length <= 1) throw new Error('At least 1 slide must remain');
+      const idx = args.slideIndex;
+      if (!doc.slides[idx]) throw new Error(`Slide ${idx} not found`);
+      doc.slides.splice(idx, 1);
+      doc.currentIdx = Math.min(doc.currentIdx || 0, doc.slides.length - 1);
+      return { ok: true, remainingSlides: doc.slides.length };
+    }
+    case 'clear_slide': {
+      const slide = doc.slides[args.slideIndex];
+      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
+      const removed = slide.elements.length;
+      slide.elements = [];
+      return { ok: true, slideIndex: args.slideIndex, removedElements: removed };
+    }
+    case 'clear_presentation': {
+      doc.slides = [{ id: uid(), label: '01', elements: [] }];
+      doc.currentIdx = 0;
+      if (args.themeId) {
+        if (!VALID_THEMES.includes(args.themeId)) throw new Error(`Invalid themeId: ${args.themeId}`);
+        doc.themeId = args.themeId;
+      }
+      return { ok: true, themeId: doc.themeId, slideCount: 1 };
+    }
+    case 'add_text':
+    case 'add_card':
+    case 'add_svg': {
+      const slide = doc.slides[args.slideIndex];
+      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
+      const type = name.replace('add_', '');
+      const el = {
+        id: uid(),
+        type,
+        x: clamp(args.x ?? 72, 0, CANVAS_W - 20),
+        y: clamp(args.y ?? 100, 0, CANVAS_H - 20),
+        w: clamp(args.w ?? (type === 'svg' ? 160 : 480), 14, CANVAS_W),
+        h: clamp(args.h ?? (type === 'text' ? 80 : type === 'card' ? 180 : 120), 14, CANVAS_H),
+        colorRole: args.colorRole || (type === 'svg' ? 'accent' : type === 'card' ? 'primary' : 'text')
+      };
+      if (type === 'text') {
+        Object.assign(el, {
+          text: normalizeText(args.text),
+          font: args.font || 'serif',
+          fontSize: args.fontSize || 36,
+          bold: args.bold ?? true,
+          align: args.align || 'left',
+          lineHeight: 1.3
+        });
+      } else if (type === 'card') {
+        Object.assign(el, {
+          title: normalizeText(args.title),
+          body: normalizeText(args.body),
+          cardStyle: args.cardStyle || 'left-rule',
+          font: args.font || 'sans',
+          fontSize: args.fontSize || 16
+        });
+      } else {
+        Object.assign(el, { svgId: args.svgId, opacity: args.opacity ?? 0.9 });
+      }
+      slide.elements.push(el);
+      return { ok: true, element: el };
+    }
+    case 'update_element': {
+      const slide = doc.slides[args.slideIndex];
+      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
+      const target = slide.elements.find((e) => e.id === args.elementId);
+      if (!target) throw new Error(`Element ${args.elementId} not found`);
+      const patch = { ...(args.patch || {}) };
+      if ('text' in patch) patch.text = normalizeText(patch.text);
+      if ('title' in patch) patch.title = normalizeText(patch.title);
+      if ('body' in patch) patch.body = normalizeText(patch.body);
+      Object.assign(target, patch);
+      return { ok: true, element: target };
+    }
+    case 'delete_element': {
+      const slide = doc.slides[args.slideIndex];
+      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
+      const before = slide.elements.length;
+      slide.elements = slide.elements.filter((e) => e.id !== args.elementId);
+      if (slide.elements.length === before) throw new Error(`Element ${args.elementId} not found`);
+      return { ok: true, elementId: args.elementId };
+    }
+    default:
+      throw new Error(`Unknown tool: ${name}`);
+  }
+}
 
 async function runMcpTool(name, args = {}) {
   if (name === 'list_svg_categories') {
@@ -285,71 +461,26 @@ async function runMcpTool(name, args = {}) {
   }
 
   const docId = String(args.docId || 'deck-mcp').trim();
-  const doc = await fetchDoc(docId);
-
-  switch (name) {
-    case 'get_presentation':
-      return { docId, projectId: FIREBASE_PROJECT_ID, canvas: { width: CANVAS_W, height: CANVAS_H }, ...doc };
-    case 'set_theme':
-      if (!VALID_THEMES.includes(args.themeId)) throw new Error(`Invalid themeId: ${args.themeId}`);
-      doc.themeId = args.themeId;
-      await writeDoc(docId, doc);
-      return { ok: true, docId, themeId: doc.themeId };
-    case 'create_slide': {
-      const idx = doc.slides.length;
-      const slide = { id: uid(), label: args.label || String(idx + 1).padStart(2, '0'), elements: [] };
-      doc.slides.push(slide);
-      doc.currentIdx = idx;
-      await writeDoc(docId, doc);
-      return { ok: true, docId, slideIndex: idx, slide };
-    }
-    case 'add_text':
-    case 'add_card':
-    case 'add_svg': {
-      const slide = doc.slides[args.slideIndex];
-      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
-      const type = name.replace('add_', '');
-      const el = {
-        id: uid(),
-        type,
-        x: clamp(args.x ?? 72, 0, CANVAS_W - 20),
-        y: clamp(args.y ?? 100, 0, CANVAS_H - 20),
-        w: clamp(args.w ?? (type === 'svg' ? 160 : 480), 14, CANVAS_W),
-        h: clamp(args.h ?? (type === 'text' ? 80 : type === 'card' ? 180 : 120), 14, CANVAS_H),
-        colorRole: args.colorRole || (type === 'svg' ? 'accent' : type === 'card' ? 'primary' : 'text')
-      };
-      if (type === 'text') {
-        Object.assign(el, { text: args.text, font: args.font || 'serif', fontSize: args.fontSize || 36, bold: args.bold ?? true, align: args.align || 'left', lineHeight: 1.3 });
-      } else if (type === 'card') {
-        Object.assign(el, { title: args.title, body: args.body, cardStyle: args.cardStyle || 'left-rule', font: args.font || 'sans', fontSize: args.fontSize || 16 });
-      } else {
-        Object.assign(el, { svgId: args.svgId, opacity: args.opacity ?? 0.9 });
-      }
-      slide.elements.push(el);
-      await writeDoc(docId, doc);
-      return { ok: true, docId, element: el };
-    }
-    case 'update_element': {
-      const slide = doc.slides[args.slideIndex];
-      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
-      const target = slide.elements.find((e) => e.id === args.elementId);
-      if (!target) throw new Error(`Element ${args.elementId} not found`);
-      Object.assign(target, args.patch);
-      await writeDoc(docId, doc);
-      return { ok: true, docId, element: target };
-    }
-    case 'delete_element': {
-      const slide = doc.slides[args.slideIndex];
-      if (!slide) throw new Error(`Slide ${args.slideIndex} not found`);
-      const before = slide.elements.length;
-      slide.elements = slide.elements.filter((e) => e.id !== args.elementId);
-      if (slide.elements.length === before) throw new Error(`Element ${args.elementId} not found`);
-      await writeDoc(docId, doc);
-      return { ok: true, docId, elementId: args.elementId };
-    }
-    default:
-      throw new Error(`Unknown tool: ${name}`);
+  if (name === 'get_presentation') {
+    const doc = await fetchDoc(docId);
+    return { docId, projectId: FIREBASE_PROJECT_ID, canvas: { width: CANVAS_W, height: CANVAS_H }, ...doc };
   }
+
+  return withDocLock(docId, async () => {
+    const doc = await fetchDoc(docId);
+    if (name === 'batch_update') {
+      const actions = Array.isArray(args.actions) ? args.actions : [];
+      const results = [];
+      for (const act of actions) {
+        results.push(applyDocOp(doc, act.tool, act.args || {}));
+      }
+      await writeDoc(docId, doc);
+      return { ok: true, docId, appliedCount: results.length, results };
+    }
+    const res = applyDocOp(doc, name, args);
+    await writeDoc(docId, doc);
+    return { docId, ...res };
+  });
 }
 
 function sendJson(res, status, obj) {
