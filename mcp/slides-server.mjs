@@ -9,11 +9,45 @@ import path from 'node:path';
 import readline from 'node:readline';
 
 const SLIDES_FILE = path.resolve(process.env.SLIDES_FILE || 'presentation.json');
+const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'personalcount-5c0ca';
+const FIREBASE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/presentations`;
 const CANVAS_W = 960;
 const CANVAS_H = 540;
 const VALID_THEMES = ['paper', 'vinyl', 'cobalt', 'gallery', 'matcha', 'terracotta'];
 
 const uid = () => Math.random().toString(36).slice(2, 9);
+
+function toFsValue(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'string') return { stringValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toFsValue) } };
+  if (typeof v === 'object') {
+    const fields = {};
+    for (const [k, val] of Object.entries(v)) {
+      if (val !== undefined) fields[k] = toFsValue(val);
+    }
+    return { mapValue: { fields } };
+  }
+  return { stringValue: String(v) };
+}
+
+function fromFsValue(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('nullValue' in v) return null;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('stringValue' in v) return v.stringValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromFsValue);
+  if ('mapValue' in v) {
+    const out = {};
+    for (const [k, val] of Object.entries(v.mapValue.fields || {})) out[k] = fromFsValue(val);
+    return out;
+  }
+  return null;
+}
 
 function loadDoc() {
   if (fs.existsSync(SLIDES_FILE)) {
@@ -164,10 +198,31 @@ const TOOLS = [
         elementId: { type: 'string' }
       }
     }
+  },
+  {
+    name: 'save_to_firebase',
+    description: 'Upload the current presentation to Firebase Firestore (presentations/{docId}).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        docId: { type: 'string', description: 'Backup ID in Firestore (default: deck-mcp)' }
+      }
+    }
+  },
+  {
+    name: 'load_from_firebase',
+    description: 'Download a presentation from Firebase Firestore (presentations/{docId}) into SLIDES_FILE.',
+    inputSchema: {
+      type: 'object',
+      required: ['docId'],
+      properties: {
+        docId: { type: 'string', description: 'Backup ID in Firestore' }
+      }
+    }
   }
 ];
 
-function callTool(name, args = {}) {
+async function callTool(name, args = {}) {
   const doc = loadDoc();
 
   switch (name) {
@@ -266,6 +321,46 @@ function callTool(name, args = {}) {
       return { ok: true, elementId: args.elementId };
     }
 
+    case 'save_to_firebase': {
+      const docId = String(args.docId || process.env.FIREBASE_DOC_ID || 'deck-mcp').trim();
+      const payload = {
+        fields: {
+          version: toFsValue(doc.version ?? 1),
+          themeId: toFsValue(doc.themeId || 'cobalt'),
+          currentIdx: toFsValue(doc.currentIdx ?? 0),
+          slides: toFsValue(doc.slides || []),
+          updatedAt: toFsValue(new Date().toISOString())
+        }
+      };
+      const res = await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(docId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Firebase PATCH failed (${res.status}): ${errText}`);
+      }
+      return { ok: true, docId, projectId: FIREBASE_PROJECT_ID };
+    }
+
+    case 'load_from_firebase': {
+      const docId = String(args.docId || '').trim();
+      if (!docId) throw new Error('docId is required');
+      const res = await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(docId)}`);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Firebase GET failed (${res.status}): ${errText}`);
+      }
+      const data = await res.json();
+      const loaded = fromFsValue({ mapValue: { fields: data.fields || {} } });
+      if (!Array.isArray(loaded?.slides) || !loaded.slides.length) {
+        throw new Error('Invalid presentation data in Firestore');
+      }
+      saveDoc(loaded);
+      return { ok: true, docId, file: SLIDES_FILE, slideCount: loaded.slides.length };
+    }
+
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
@@ -276,7 +371,7 @@ function send(msg) {
 }
 
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-rl.on('line', (line) => {
+rl.on('line', async (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
   let req;
@@ -295,13 +390,13 @@ rl.on('line', (line) => {
         result: {
           protocolVersion: '2024-11-05',
           capabilities: { tools: {} },
-          serverInfo: { name: 'canva-studio-slides-mcp', version: '0.1.0' }
+          serverInfo: { name: 'canva-studio-slides-mcp', version: '0.2.0' }
         }
       });
     } else if (method === 'tools/list') {
       send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
     } else if (method === 'tools/call') {
-      const result = callTool(params?.name, params?.arguments);
+      const result = await callTool(params?.name, params?.arguments);
       send({
         jsonrpc: '2.0',
         id,
