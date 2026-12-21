@@ -37,7 +37,7 @@ import {
   Play,
   Cloud
 } from 'lucide-react';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { db } from './firebase';
 
 const CANVAS_W = 960;
@@ -2045,6 +2045,9 @@ function StudioInner() {
   const [pinchOverlay, setPinchOverlay] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [cloudModalOpen, setCloudModalOpen] = useState(false);
+  const [cloudDocs, setCloudDocs] = useState([]);
+  const [cloudLoading, setCloudLoading] = useState(false);
   const rightScrollRef = useRef(null);
   const addOffsetRef = useRef(0);
   const [toast, setToast] = useState('');
@@ -2612,15 +2615,13 @@ function StudioInner() {
     }
   };
 
-  const loadFromCloud = async () => {
-    setMenuOpen(false);
-    const defaultId = (typeof localStorage !== 'undefined' && localStorage.getItem('cloud-backup-id')) || '';
-    const backupId = typeof window !== 'undefined' ? window.prompt('請輸入雲端備份代碼：', defaultId) : null;
+  const loadCloudDocById = async (backupId) => {
     if (!backupId || !backupId.trim()) return;
+    const cleanId = backupId.trim();
     try {
-      const snap = await getDoc(doc(db, 'presentations', backupId.trim()));
+      const snap = await getDoc(doc(db, 'presentations', cleanId));
       if (!snap.exists()) {
-        showToast('找不到此雲端備份代碼');
+        showToast(`找不到雲端簡報：${cleanId}`);
         return;
       }
       const data = snap.data();
@@ -2632,12 +2633,48 @@ function StudioInner() {
       if (data.themeId) setThemeId(data.themeId);
       setCurrentIdx(Math.min(data.currentIdx || 0, data.slides.length - 1));
       setSelectedId(null);
-      if (typeof localStorage !== 'undefined') localStorage.setItem('cloud-backup-id', backupId.trim());
-      showToast(`已從雲端載入（${backupId.trim()}）`);
+      if (typeof localStorage !== 'undefined') localStorage.setItem('cloud-backup-id', cleanId);
+      setCloudModalOpen(false);
+      showToast(`已從雲端載入（${cleanId}）`);
     } catch (err) {
       showToast(`雲端載入失敗：${err.message || err}`);
     }
   };
+
+  const loadFromCloud = async () => {
+    setMenuOpen(false);
+    setCloudModalOpen(true);
+    setCloudLoading(true);
+    try {
+      const qs = await getDocs(collection(db, 'presentations'));
+      const list = [];
+      qs.forEach((d) => {
+        const data = d.data() || {};
+        list.push({
+          id: d.id,
+          slideCount: Array.isArray(data.slides) ? data.slides.length : 0,
+          themeId: data.themeId || 'cobalt',
+          updatedAt: data.updatedAt || ''
+        });
+      });
+      list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      setCloudDocs(list);
+    } catch (err) {
+      showToast(`無法讀取雲端清單：${err.message || err}`);
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const docParam = params.get('doc');
+    if (docParam) {
+      loadCloudDocById(docParam);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const resetToDefault = () => {
     setMenuOpen(false);
@@ -4534,6 +4571,50 @@ function StudioInner() {
             <button onClick={() => setPresenting(false)} className="px-2 py-0.5 rounded hover:bg-white/20">
               關閉
             </button>
+          </div>
+        </div>
+      )}
+      {cloudModalOpen && (
+        <div
+          className="fixed inset-0 z-[110] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setCloudModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-semibold text-stone-800">
+                <Cloud className="w-4 h-4 text-[#1E4D40]" /> 雲端簡報清單
+              </div>
+              <button onClick={() => setCloudModalOpen(false)} className="p-1 rounded-lg hover:bg-stone-100 text-stone-500">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-3 max-h-[60vh] overflow-y-auto space-y-2">
+              {cloudLoading ? (
+                <div className="py-8 text-center text-xs text-stone-500">讀取雲端簡報中...</div>
+              ) : cloudDocs.length === 0 ? (
+                <div className="py-8 text-center text-xs text-stone-500">目前雲端還沒有儲存任何簡報</div>
+              ) : (
+                cloudDocs.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => loadCloudDocById(item.id)}
+                    className="w-full text-left px-3 py-2.5 rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-emerald-50/60 hover:border-[#1E4D40] transition flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-stone-800 truncate">{item.id}</div>
+                      <div className="text-[11px] text-stone-500">
+                        {item.slideCount} 頁 · 主題 {item.themeId}
+                        {item.updatedAt ? ` · ${new Date(item.updatedAt).toLocaleString('zh-TW', { hour12: false })}` : ''}
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
+                  </button>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}
