@@ -232,6 +232,22 @@ const MCP_TOOLS = [
     }
   },
   {
+    name: 'list_presentations',
+    description: 'List all saved presentations in Firebase Firestore (docId, themeId, slideCount, updatedAt).',
+    inputSchema: { type: 'object', properties: {} }
+  },
+  {
+    name: 'create_presentation',
+    description: 'Create a brand-new presentation with a unique docId (never overwrites existing decks unless you pass an existing docId). Use this whenever starting a new presentation.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        docId: { type: 'string', description: 'Optional unique ID/slug (e.g. delf-b2-day2). Auto-generated if omitted.' },
+        themeId: { type: 'string', enum: VALID_THEMES, default: 'cobalt' }
+      }
+    }
+  },
+  {
     name: 'delete_slide',
     description: 'Delete a slide by 0-based index (at least 1 slide must remain).',
     inputSchema: {
@@ -457,6 +473,51 @@ async function runMcpTool(name, args = {}) {
     return {
       totalMatched: matches.length,
       items: matches.slice(0, limit)
+    };
+  }
+
+  if (name === 'list_presentations') {
+    const res = await fetch(FIREBASE_BASE_URL);
+    if (!res.ok) throw new Error(`Firestore LIST failed (${res.status}): ${await res.text()}`);
+    const data = await res.json();
+    const docs = (data.documents || []).map((d) => {
+      const id = d.name.split('/').pop();
+      const parsed = fromFsValue({ mapValue: { fields: d.fields || {} } }) || {};
+      return {
+        docId: id,
+        themeId: parsed.themeId || 'cobalt',
+        slideCount: Array.isArray(parsed.slides) ? parsed.slides.length : 0,
+        updatedAt: parsed.updatedAt || '',
+        url: `https://canva-studio-slides-166915292041.asia-east1.run.app/?doc=${encodeURIComponent(id)}`
+      };
+    });
+    docs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    return { total: docs.length, presentations: docs };
+  }
+
+  if (name === 'create_presentation') {
+    const rawId = String(args.docId || '').trim();
+    const docId = rawId
+      ? rawId.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64)
+      : `deck-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${uid()}`;
+    const check = await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(docId)}`);
+    if (check.status === 200) {
+      throw new Error(`Presentation "${docId}" already exists. Choose a different docId or omit docId to auto-generate a unique one.`);
+    }
+    const themeId = VALID_THEMES.includes(args.themeId) ? args.themeId : 'cobalt';
+    const doc = {
+      version: 1,
+      themeId,
+      currentIdx: 0,
+      slides: [{ id: uid(), label: '01', elements: [] }]
+    };
+    await writeDoc(docId, doc);
+    return {
+      ok: true,
+      docId,
+      themeId,
+      slideCount: 1,
+      url: `https://canva-studio-slides-166915292041.asia-east1.run.app/?doc=${encodeURIComponent(docId)}`
     };
   }
 
