@@ -3475,12 +3475,18 @@ function StudioInner() {
           {slides.map((sl, i) => (
             <div
               key={sl.id}
-              onClick={() => { setCurrentIdx(i); setSelectedId(null); }}
-              className={`group cursor-pointer text-left p-2 rounded-xl border transition ${i === currentIdx ? 'border-[#1E4D40] bg-emerald-50/40' : 'border-stone-200 bg-stone-50 hover:bg-white'}`}
+              onClick={() => { setCurrentIdx(i); setSelectedId(null); setEditingTextId(null); }}
+              onPointerUp={(e) => {
+                if (e.target.closest('button')) return;
+                setCurrentIdx(i);
+                setSelectedId(null);
+                setEditingTextId(null);
+              }}
+              className={`cursor-pointer text-left p-2 rounded-xl border transition ${i === currentIdx ? 'border-[#1E4D40] bg-emerald-50/40' : 'border-stone-200 bg-stone-50 hover:bg-white'}`}
             >
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] font-mono text-stone-400">{String(i + 1).padStart(2, '0')}</span>
-                <div className="hidden group-hover:flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                <div className={`${i === currentIdx ? 'flex' : 'hidden'} items-center gap-0.5`} onClick={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
                   <button onClick={() => moveSlide(i, -1)} disabled={i === 0} className="p-0.5 rounded hover:bg-stone-200 disabled:opacity-30" title="上移頁面">
                     <ArrowUp className="w-2.5 h-2.5" />
                   </button>
