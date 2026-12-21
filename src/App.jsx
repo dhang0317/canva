@@ -34,8 +34,11 @@ import {
   Printer,
   RefreshCw,
   MoreHorizontal,
-  Play
+  Play,
+  Cloud
 } from 'lucide-react';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { db } from './firebase';
 
 const CANVAS_W = 960;
 const CANVAS_H = 540;
@@ -2591,6 +2594,51 @@ function StudioInner() {
     setMenuOpen(false);
   };
 
+  const saveToCloud = async () => {
+    setMenuOpen(false);
+    try {
+      const savedId = (typeof localStorage !== 'undefined' && localStorage.getItem('cloud-backup-id')) || `deck-${uid()}`;
+      await setDoc(doc(db, 'presentations', savedId), {
+        version: 1,
+        themeId,
+        currentIdx,
+        slides,
+        updatedAt: new Date().toISOString()
+      });
+      if (typeof localStorage !== 'undefined') localStorage.setItem('cloud-backup-id', savedId);
+      showToast(`已備份到雲端（代碼：${savedId}）`);
+    } catch (err) {
+      showToast(`雲端備份失敗：${err.message || err}`);
+    }
+  };
+
+  const loadFromCloud = async () => {
+    setMenuOpen(false);
+    const defaultId = (typeof localStorage !== 'undefined' && localStorage.getItem('cloud-backup-id')) || '';
+    const backupId = typeof window !== 'undefined' ? window.prompt('請輸入雲端備份代碼：', defaultId) : null;
+    if (!backupId || !backupId.trim()) return;
+    try {
+      const snap = await getDoc(doc(db, 'presentations', backupId.trim()));
+      if (!snap.exists()) {
+        showToast('找不到此雲端備份代碼');
+        return;
+      }
+      const data = snap.data();
+      if (!Array.isArray(data.slides) || !data.slides.length) {
+        showToast('雲端資料格式無效');
+        return;
+      }
+      commit(data.slides);
+      if (data.themeId) setThemeId(data.themeId);
+      setCurrentIdx(Math.min(data.currentIdx || 0, data.slides.length - 1));
+      setSelectedId(null);
+      if (typeof localStorage !== 'undefined') localStorage.setItem('cloud-backup-id', backupId.trim());
+      showToast(`已從雲端載入（${backupId.trim()}）`);
+    } catch (err) {
+      showToast(`雲端載入失敗：${err.message || err}`);
+    }
+  };
+
   const resetToDefault = () => {
     setMenuOpen(false);
     if (typeof window !== 'undefined' && !window.confirm('確定要重設為預設簡報嗎？目前未匯出的內容將會被取代（可用 Ctrl+Z 復原）。')) return;
@@ -3349,6 +3397,13 @@ function StudioInner() {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)} />
                 <div className="absolute right-0 mt-1.5 w-44 bg-white border border-stone-200 rounded-xl shadow-lg py-1 z-50 text-xs">
+                  <button onClick={saveToCloud} className="w-full px-3 py-2 text-left hover:bg-emerald-50 text-[#1E4D40] flex items-center gap-2 font-medium">
+                    <Cloud className="w-3.5 h-3.5" /> 雲端備份（Firebase）
+                  </button>
+                  <button onClick={loadFromCloud} className="w-full px-3 py-2 text-left hover:bg-stone-50 flex items-center gap-2">
+                    <Cloud className="w-3.5 h-3.5 text-stone-500" /> 從雲端載入
+                  </button>
+                  <div className="my-1 border-t border-stone-100" />
                   <button onClick={exportJson} className="w-full px-3 py-2 text-left hover:bg-stone-50 flex items-center gap-2">
                     <Download className="w-3.5 h-3.5 text-stone-500" /> 匯出 JSON 備份
                   </button>
