@@ -3970,6 +3970,17 @@ function StudioInner() {
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-70" />
                 </a>
+                <a
+                  href="/geometric-svgs.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-white hover:border-[#1E4D40]/40 text-stone-700 text-[11px] font-medium transition"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Square className="w-3.5 h-3.5" /> 外開 1,000 款純幾何 SVG 庫
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-70" />
+                </a>
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
