@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>整合 SVG 素材庫（15,000 款）</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: #F6F3EC;
+      color: #1F2421;
+    }
+    .hub-bar {
+      height: 48px;
+      padding: 0 12px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E0DACE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hub-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .hub-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E4D40;
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: 1px solid #D6D3D1;
+      background: #F5F5F4;
+      color: #44403C;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: #1E4D40;
+    }
+    .tab-btn.active {
+      background: #1E4D40;
+      border-color: #1E4D40;
+      color: #FFFFFF;
+    }
+    .back-link {
+      font-size: 12px;
+      color: #1E4D40;
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid #1E4D4044;
+      border-radius: 8px;
+      white-space: nowrap;
+      background: #ECFDF5;
+    }
+    .back-link:hover {
+      background: #D1FAE5;
+    }
+    .frame-wrap {
+      height: calc(100vh - 48px);
+      width: 100%;
+      position: relative;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+    }
+    iframe.active {
+      display: block;
+    }
+    @media (max-width: 640px) {
+      .hub-title { display: none; }
+      .tab-btn { padding: 5px 10px; font-size: 11px; }
+      .back-link { padding: 4px 8px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hub-bar">
+    <div class="hub-left">
+      <span class="hub-title">整合 SVG 素材庫</span>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="lib14k" type="button">14,000 款綜合素材</button>
+        <button class="tab-btn" data-tab="geo1k" type="button">1,000 款純幾何圖案</button>
+      </div>
+    </div>
+    <a class="back-link" href="/">← 返回簡報編輯器</a>
+  </header>
+  <main class="frame-wrap">
+    <iframe id="frame-lib14k" class="active" src="/svg-library.html" title="14,000 款綜合 SVG 素材庫"></iframe>
+    <iframe id="frame-geo1k" data-src="/geometric-svgs.html" title="1,000 款純幾何 SVG 圖案素材庫"></iframe>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const frames = {
+      lib14k: document.getElementById('frame-lib14k'),
+      geo1k: document.getElementById('frame-geo1k')
+    };
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        Object.entries(frames).forEach(([key, el]) => {
+          const isActive = key === target;
+          if (isActive && !el.src && el.dataset.src) {
+            el.src = el.dataset.src;
+          }
+          el.classList.toggle('active', isActive);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -3960,24 +3960,13 @@ function StudioInner() {
             {rightTab === 'elements' ? (
               <div className="space-y-2.5">
                 <a
-                  href="/svg-library.html"
+                  href="/assets.html"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#1E4D40]/30 bg-emerald-50/70 hover:bg-emerald-50 text-[#1E4D40] text-[11px] font-medium transition"
+                  className="flex items-center justify-between px-2.5 py-2 rounded-lg border border-[#1E4D40]/30 bg-emerald-50/70 hover:bg-emerald-50 text-[#1E4D40] text-[11px] font-medium transition"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> 外開 14,000 款 SVG 完整庫
-                  </span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-70" />
-                </a>
-                <a
-                  href="/geometric-svgs.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-white hover:border-[#1E4D40]/40 text-stone-700 text-[11px] font-medium transition"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Square className="w-3.5 h-3.5" /> 外開 1,000 款純幾何 SVG 庫
+                    <Sparkles className="w-3.5 h-3.5" /> 開啟整合 SVG 素材庫（15,000 款）
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-70" />
                 </a>
