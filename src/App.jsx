@@ -2046,6 +2046,7 @@ function StudioInner() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [cloudModalOpen, setCloudModalOpen] = useState(false);
+  const [assetsModalOpen, setAssetsModalOpen] = useState(false);
   const [cloudDocs, setCloudDocs] = useState([]);
   const [cloudLoading, setCloudLoading] = useState(false);
   const rightScrollRef = useRef(null);
@@ -3959,17 +3960,16 @@ function StudioInner() {
           <div ref={rightScrollRef} className="flex-1 min-h-0 overflow-y-auto p-3">
             {rightTab === 'elements' ? (
               <div className="space-y-2.5">
-                <a
-                  href="/assets.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-2.5 py-2 rounded-lg border border-[#1E4D40]/30 bg-emerald-50/70 hover:bg-emerald-50 text-[#1E4D40] text-[11px] font-medium transition"
+                <button
+                  type="button"
+                  onClick={() => setAssetsModalOpen(true)}
+                  className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-[#1E4D40]/30 bg-emerald-50/70 hover:bg-emerald-50 text-[#1E4D40] text-[11px] font-medium transition"
                 >
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" /> 開啟整合 SVG 素材庫（15,000 款）
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-70" />
-                </a>
+                </button>
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -4621,6 +4621,46 @@ function StudioInner() {
                 ))
               )}
             </div>
+          </div>
+        </div>
+      )}
+      {assetsModalOpen && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4"
+          onClick={() => setAssetsModalOpen(false)}
+        >
+          <div
+            className="w-full h-full max-w-6xl max-h-[92vh] bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="shrink-0 h-10 px-3 bg-stone-50 border-b border-stone-200 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-stone-800">
+                <Sparkles className="w-3.5 h-3.5 text-[#1E4D40]" /> 整合 SVG 素材庫（15,000 款）
+              </div>
+              <div className="flex items-center gap-1.5">
+                <a
+                  href="/assets.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2 py-1 rounded-md border border-stone-200 bg-white hover:bg-stone-100 text-[11px] text-stone-600"
+                >
+                  新分頁開啟
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setAssetsModalOpen(false)}
+                  className="p-1 rounded-md hover:bg-stone-200 text-stone-600"
+                  title="關閉素材庫"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src="/assets.html"
+              title="整合 SVG 素材庫"
+              className="flex-1 w-full border-0 bg-[#F6F3EC]"
+            />
           </div>
         </div>
       )}
