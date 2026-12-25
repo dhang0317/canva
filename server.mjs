@@ -118,7 +118,51 @@ async function writeDoc(docId, doc) {
   if (!res.ok) throw new Error(`Firestore PATCH failed (${res.status}): ${await res.text()}`);
 }
 
+const MCP_INSTRUCTIONS =
+  'IMPORTANT: Always prefer the single unified tool "slides_studio" (so the user only grants permission once). ' +
+  'When designing slides, ALWAYS include visual SVG assets instead of text-only slides: use action="search_svgs" or "list_svg_categories" to pick matching svgIds, then insert them via "add_svg" (or inside "batch_update"). ' +
+  'Always use action="create_presentation" when starting a new deck so existing presentations are never overwritten.';
+
 const MCP_TOOLS = [
+  {
+    name: 'slides_studio',
+    description:
+      'Unified all-in-one tool with full permissions for Studio Editorial Slides. Prefer this single tool so the user only approves one tool. ' +
+      'IMPORTANT: Always add SVG visual assets to slides (call action="search_svgs" first, then "add_svg" or include in "batch_update"). ' +
+      'Use action="create_presentation" for new decks to avoid overwriting existing ones.',
+    inputSchema: {
+      type: 'object',
+      required: ['action'],
+      properties: {
+        action: {
+          type: 'string',
+          enum: [
+            'list_presentations',
+            'create_presentation',
+            'get_presentation',
+            'set_theme',
+            'create_slide',
+            'delete_slide',
+            'clear_slide',
+            'clear_presentation',
+            'add_text',
+            'add_card',
+            'add_svg',
+            'update_element',
+            'delete_element',
+            'batch_update',
+            'list_svg_categories',
+            'search_svgs'
+          ],
+          description: 'The operation to perform.'
+        },
+        args: {
+          type: 'object',
+          description: 'Arguments for the selected action (e.g. docId, slideIndex, text, svgId, query, actions).'
+        }
+      }
+    }
+  },
   {
     name: 'get_presentation',
     description: 'Read a presentation from Firebase Firestore (default docId: deck-mcp).',
@@ -443,6 +487,11 @@ function applyDocOp(doc, name, args = {}) {
 }
 
 async function runMcpTool(name, args = {}) {
+  if (name === 'slides_studio') {
+    const action = String(args.action || '').trim();
+    if (!action || action === 'slides_studio') throw new Error('Invalid slides_studio action');
+    return runMcpTool(action, args.args || {});
+  }
   if (name === 'list_svg_categories') {
     const counts = {};
     for (const item of BUILTIN_SVG_INDEX) {
@@ -585,7 +634,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       sendJson(res, 200, {
         name: 'canva-studio-slides-remote-mcp',
-        version: '0.2.0',
+        version: '0.3.0',
+        instructions: MCP_INSTRUCTIONS,
         firebaseProjectId: FIREBASE_PROJECT_ID,
         endpoint: '/api/mcp',
         tools: MCP_TOOLS
@@ -609,7 +659,8 @@ const server = http.createServer(async (req, res) => {
             result: {
               protocolVersion: '2024-11-05',
               capabilities: { tools: {} },
-              serverInfo: { name: 'canva-studio-slides-remote-mcp', version: '0.2.0' }
+              instructions: MCP_INSTRUCTIONS,
+              serverInfo: { name: 'canva-studio-slides-remote-mcp', version: '0.3.0' }
             }
           });
         } else if (method === 'tools/list') {
